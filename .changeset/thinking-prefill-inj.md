@@ -4,7 +4,6 @@
 "@moonshot-ai/klient": minor
 "@moonshot-ai/kimi-code-sdk": minor
 "@moonshot-ai/kap-server": minor
-"@moonshot-ai/app-core": minor
 "@moonshot-ai/kimi-code": minor
 ---
 

@@ -32,6 +32,7 @@ export interface PromptOptions {
   readonly permissionMode?: PermissionMode;
   readonly promptId?: string;
   readonly thinking?: string;
+  readonly thinkingPrefill?: string;
 }
 
 export interface CreateSessionOptions {
@@ -231,5 +232,6 @@ function promptBody(input: string | readonly KapContentPart[], options: PromptOp
     permission_mode: options.permissionMode,
     prompt_id: options.promptId,
     thinking: options.thinking,
+    thinking_prefill: options.thinkingPrefill,
   };
 }

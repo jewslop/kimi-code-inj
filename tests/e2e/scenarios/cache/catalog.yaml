@@ -207,6 +207,14 @@ entries:
         test: tests/scenarios/prompt-cache.test.ts
         case: turning an experimental feature off and reloading the session
 
+  - id: B10
+    operation: Send a prompt with /inj, which appends a thinking prefix as a trailing partial assistant message
+    promise: keeps
+    coverage:
+      - kind: kap
+        test: tests/scenarios/prompt-cache.test.ts
+        case: appends the prefix as a trailing partial assistant message and keeps the cache prefix
+
   - id: C1
     operation: An MCP server adds a tool in the middle of a session
     promise: keeps
@@ -884,6 +892,16 @@ sources:
     name: usage.record
     affects: nothing
     reason: Token usage for accounting and display.
+
+  - kind: command
+    name: inj
+    affects: request
+    entries: [B10]
+
+  - kind: command
+    name: inj-setup
+    affects: nothing
+    reason: Only rewrites the tui.toml prefix setting; the prompt is unchanged until the next /inj sends it.
 
   - kind: command
     name: add-dir

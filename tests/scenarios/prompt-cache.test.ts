@@ -335,3 +335,49 @@ describe('two clients following the same session', () => {
     expect(model.promptCacheProblems()).toEqual([]);
   });
 });
+
+describe('a prompt carrying a thinking prefix', () => {
+  const test = base.extend<ScenarioFixtures>(
+    scenarioFixtures({
+      modelOptions: { reportCachedTokens: true },
+      ...withCapabilities('tool_use', 'thinking'),
+      env: { KIMI_CODE_EXPERIMENTAL_THINKING_PREFILL: '1' },
+    }),
+  );
+
+  test('appends the prefix as a trailing partial assistant message and keeps the cache prefix', async ({ kap, model }) => {
+    model.script(answer('first answer'), answer('second answer'));
+    const session = await kap.createSession();
+    await turn(kap, session.id, 'First question.');
+    await kap.prompt(session.id, 'Second question.', { thinkingPrefill: 'Check the call sites first.' });
+    await kap.waitIdle(session.id);
+
+    const messages = (JSON.parse(model.requests('main')[1]!.rawBody) as {
+      messages: readonly { role: string; content: unknown; reasoning_content?: string }[];
+    }).messages;
+    expect(messages.at(-2)).toMatchObject({ role: 'user' });
+    expect(messages.at(-1)).toMatchObject({
+      role: 'assistant',
+      content: '',
+      reasoning_content: 'Check the call sites first.',
+    });
+    expect(model.promptCache().filter((entry) => entry.role === 'main').map(({ baseline }) => baseline)).toEqual([undefined, 0]);
+    expect(model.promptCacheProblems()).toEqual([]);
+  });
+});
+
+describe('a prompt carrying a thinking prefix with thinking off', () => {
+  const test = base.extend<ScenarioFixtures>(
+    scenarioFixtures({
+      env: { KIMI_CODE_EXPERIMENTAL_THINKING_PREFILL: '1' },
+      ...withCapabilities('tool_use'),
+    }),
+  );
+
+  test('rejects the prompt before the turn', async ({ kap }) => {
+    const session = await kap.createSession();
+    await kap.rest.post(`/api/v1/sessions/${session.id}/profile`, { agent_config: { thinking: 'off' } });
+    await expect(kap.prompt(session.id, 'Second question.', { thinkingPrefill: 'Check the call sites first.' }))
+      .rejects.toThrow(/needs thinking/);
+  });
+});

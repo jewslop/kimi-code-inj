@@ -989,6 +989,7 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
   submit(input: UserMessage): LoopSubmitResult;
   submit(input: UserMessage | PromptPayload): LoopSubmitResult | Promise<PromptLaunchResult | undefined> {
     if ('input' in input) return this.submitClient(input);
+    if (input.attributes?.thinkingPrefill !== undefined) this.assertThinkingPrefill();
     const { id, entry } = this.admit(input);
     this.loop.submit(entry);
     return { id };
