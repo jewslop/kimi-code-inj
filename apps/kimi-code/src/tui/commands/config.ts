@@ -37,6 +37,7 @@ import { ThemeSelectorComponent } from '../components/dialogs/theme-selector';
 import { TuiModeSelectorComponent } from '../components/dialogs/tui-mode-selector';
 import { UpdatePreferenceSelectorComponent } from '../components/dialogs/update-preference-selector';
 import {
+  DEFAULT_INJ_CONFIG,
   DEFAULT_MARKDOWN_CONFIG,
   DEFAULT_TUI_CONFIG,
   resolveFollowUpBehavior,
@@ -118,6 +119,7 @@ export function currentTuiConfig(host: Pick<SlashCommandHost, 'state'>): TuiConf
     statusLine: host.state.appState.statusLine ?? DEFAULT_TUI_CONFIG.statusLine,
     markdown: host.state.appState.markdown ?? DEFAULT_MARKDOWN_CONFIG,
     transcript: host.state.appState.transcript,
+    inj: host.state.appState.inj ?? DEFAULT_INJ_CONFIG,
   };
 }
 

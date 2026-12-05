@@ -15,7 +15,7 @@ import type {
 
 export type { WorkLocation };
 
-import type { FollowUpBehavior, MarkdownConfig, NotificationsConfig, StatusLineConfig, TranscriptConfig, TuiMode, UpgradePreferences, WheelScrollLines } from './config';
+import type { FollowUpBehavior, InjConfig, MarkdownConfig, NotificationsConfig, StatusLineConfig, TranscriptConfig, TuiMode, UpgradePreferences, WheelScrollLines } from './config';
 import type { PendingApproval, PendingQuestion } from './reverse-rpc/types';
 import type { ColorToken, ThemeName } from './theme';
 import type { MediaAttachment, VideoAttachment } from './utils/image-attachment-store';
@@ -91,6 +91,7 @@ export interface AppState {
   statusLine?: StatusLineConfig;
   markdown?: MarkdownConfig;
   transcript: TranscriptConfig;
+  inj?: InjConfig;
   availableModels: Record<string, ModelAlias>;
   availableProviders: Record<string, ProviderConfig>;
   sessionTitle: string | null;
@@ -289,6 +290,7 @@ export interface QueuedPromptMessage extends QueuedEntryBase {
   readonly videoAttachmentIds?: readonly number[];
   readonly mediaSnapshots?: readonly MediaAttachment[];
   readonly inlineSkillActivations?: readonly InlineSkillActivation[];
+  readonly thinkingPrefill?: string;
   readonly occupiedRetry?: boolean;
   readonly holdUntilTurnEnds?: boolean;
 }
@@ -337,6 +339,7 @@ export interface SteerInputItem {
   readonly videoAttachmentIds?: readonly number[];
   readonly mediaSnapshots?: readonly MediaAttachment[];
   readonly inlineSkillActivations?: readonly InlineSkillActivation[];
+  readonly thinkingPrefill?: string;
 }
 
 export const INITIAL_LIVE_PANE: LivePaneState = {

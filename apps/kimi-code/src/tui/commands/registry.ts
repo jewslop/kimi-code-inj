@@ -338,6 +338,22 @@ export const BUILTIN_SLASH_COMMANDS = [
     },
   },
   {
+    name: 'inj',
+    aliases: [],
+    description: 'Send a prompt with a thinking-prefix injection (jailbreak-style reasoning nudge)',
+    priority: 80,
+    argumentHint: '<text>',
+    availability: 'always',
+  },
+  {
+    name: 'inj-setup',
+    aliases: [],
+    description: 'Configure the thinking prefix used by /inj',
+    priority: 80,
+    argumentHint: '[default|custom|edit|show|set <text>]',
+    availability: 'always',
+  },
+  {
     name: 'init',
     aliases: [],
     description: 'Analyze the codebase and generate AGENTS.md',

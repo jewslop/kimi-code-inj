@@ -45,6 +45,7 @@ import {
   showSettingsSelector,
 } from './config';
 import { handleGoalCommand } from './goal';
+import { handleInjCommand, handleInjSetupCommand } from './inj';
 import { handleImportSessionsCommand } from './import-sessions';
 import { handleFeedbackCommand, showMcpServers, showStatusReport, showUsage } from './info';
 import { handleAddDirCommand } from './add-dir';
@@ -102,6 +103,7 @@ export { handleFeedbackCommand, showMcpServers, showStatusReport, showUsage } fr
 export { handlePluginsCommand } from './plugins';
 export { handleReloadCommand, handleReloadTuiCommand } from './reload';
 export { handleGoalCommand } from './goal';
+export { handleInjCommand, handleInjSetupCommand } from './inj';
 export {
   handleExportDebugZipCommand,
   handleExportMdCommand,
@@ -181,7 +183,12 @@ export interface SlashCommandHost {
   >;
   showSessionPicker(): Promise<void>;
   showWorktreePanel(): Promise<void>;
-  sendNormalUserInput(text: string, preExtracted?: ExtractionResult, delivery?: FollowUpDelivery): void;
+  sendNormalUserInput(
+    text: string,
+    preExtracted?: ExtractionResult,
+    delivery?: FollowUpDelivery,
+    thinkingPrefill?: string,
+  ): void;
   sendInlineSkillUserInput(
     text: string,
     activations: readonly InlineSkillActivation[],
@@ -482,6 +489,12 @@ async function handleBuiltInSlashCommand(
       return;
     case 'goal':
       await handleGoalCommand(host, args);
+      return;
+    case 'inj':
+      handleInjCommand(host, args);
+      return;
+    case 'inj-setup':
+      await handleInjSetupCommand(host, args);
       return;
     case 'init':
       await handleInitCommand(host);

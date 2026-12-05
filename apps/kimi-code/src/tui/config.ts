@@ -269,6 +269,12 @@ export const TuiConfigFileSchema = z.object({
     .optional(),
 });
 
+export const InjModeSchema = z.enum(['default', 'custom']);
+export const InjConfigSchema = z.object({
+  mode: InjModeSchema.optional(),
+  customText: z.string().optional(),
+});
+
 export const TuiConfigSchema = z.object({
   theme: TuiThemeSchema,
   tuiMode: TuiModeSchema.optional(),
@@ -286,12 +292,14 @@ export const TuiConfigSchema = z.object({
   statusLine: StatusLineConfigSchema.optional(),
   markdown: MarkdownConfigSchema.optional(),
   transcript: TranscriptConfigSchema,
+  inj: InjConfigSchema.optional(),
 });
 
 export type TuiConfigFileShape = z.infer<typeof TuiConfigFileSchema>;
 export type TuiConfig = z.infer<typeof TuiConfigSchema>;
 export type NotificationsConfig = z.infer<typeof NotificationsConfigSchema>;
 export type UpgradePreferences = z.infer<typeof UpgradePreferencesSchema>;
+export type InjConfig = z.infer<typeof InjConfigSchema>;
 
 export const DEFAULT_NOTIFICATIONS_CONFIG: NotificationsConfig = {
   enabled: true,
@@ -300,6 +308,11 @@ export const DEFAULT_NOTIFICATIONS_CONFIG: NotificationsConfig = {
 
 export const DEFAULT_UPGRADE_PREFERENCES: UpgradePreferences = {
   autoInstall: true,
+};
+
+export const DEFAULT_INJ_CONFIG: InjConfig = {
+  mode: 'default',
+  customText: '',
 };
 
 export const DEFAULT_TUI_CONFIG: TuiConfig = TuiConfigSchema.parse({
@@ -315,6 +328,7 @@ export const DEFAULT_TUI_CONFIG: TuiConfig = TuiConfigSchema.parse({
   statusLine: DEFAULT_STATUS_LINE_CONFIG,
   markdown: DEFAULT_MARKDOWN_CONFIG,
   transcript: DEFAULT_TRANSCRIPT_CONFIG,
+  inj: DEFAULT_INJ_CONFIG,
 });
 
 export class TuiConfigParseError extends Error {

@@ -53,6 +53,7 @@ describe('update preference commands', () => {
       statusLine: { items: null, command: null },
       markdown: { mermaid: 'final' },
       transcript: { toolCallDensity: 'compact', thinking: 'grouped' },
+      inj: { mode: 'default', customText: '' },
     });
     expect(setAppState).toHaveBeenCalledWith({ upgrade: { autoInstall: false } });
     expect(track).toHaveBeenCalledWith('upgrade_preference_changed', { auto_install: false });

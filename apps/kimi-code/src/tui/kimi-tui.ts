@@ -393,6 +393,7 @@ function createInitialAppState(input: KimiTUIStartupInput): AppState {
     statusLine: input.tuiConfig.statusLine,
     markdown: input.tuiConfig.markdown,
     transcript: input.tuiConfig.transcript,
+    inj: input.tuiConfig.inj,
     availableModels: {},
     availableProviders: {},
     sessionTitle: null,
@@ -403,6 +404,7 @@ function createInitialAppState(input: KimiTUIStartupInput): AppState {
 }
 
 interface SendMessageOptions {
+  readonly thinkingPrefill?: string;
   readonly parts?: readonly PromptPart[];
   readonly imageAttachmentIds?: readonly number[];
   readonly videoAttachmentIds?: readonly number[];
@@ -1821,6 +1823,7 @@ export class KimiTUI {
     text: string,
     preExtracted?: ExtractionResult,
     delivery: FollowUpDelivery = 'default',
+    thinkingPrefill?: string,
   ): Promise<void> {
     if (hasUnavailableSessionModel(this)) return;
     if (this.btwPanelController.sendUserInput(text)) return;
@@ -1882,9 +1885,10 @@ export class KimiTUI {
         imageAttachmentIds: extraction.imageAttachmentIds,
         videoAttachmentIds: extraction.videoAttachmentIds,
         lease: stagingLease,
+        thinkingPrefill,
       }, delivery);
     } else {
-      this.sendMessage(session, text, undefined, delivery);
+      this.sendMessage(session, text, thinkingPrefill === undefined ? undefined : { thinkingPrefill }, delivery);
     }
     this.updateQueueDisplay();
     this.state.ui.requestRender();
@@ -2298,6 +2302,7 @@ export class KimiTUI {
       mode: undefined,
       mediaSnapshots: options?.mediaSnapshots,
       inlineSkillActivations: options?.inlineSkillActivations,
+      thinkingPrefill: options?.thinkingPrefill,
       holdUntilTurnEnds: options?.holdUntilTurnEnds,
     };
   }
@@ -2606,7 +2611,7 @@ export class KimiTUI {
         this.dispatchPreparedInput(session, sdkInput, (parts) => {
           this.notePendingSteer([entry], parts);
           if (!this.turnCanAcceptSteer()) this.setSteerEntriesPending([entry], false);
-          return session.steer(parts).then((result) => {
+          return session.steer(parts, { thinkingPrefill: options?.thinkingPrefill }).then((result) => {
             this.applySteerSubmission([entry], result);
           });
         }),
@@ -2640,7 +2645,9 @@ export class KimiTUI {
     const request = this.trackPendingEntries(
       [entry],
       this.dispatchPreparedInput(
-        session, sdkInput, (parts) => session.prompt(parts, { promptId }),
+        session,
+        sdkInput,
+        (parts) => session.prompt(parts, { promptId, thinkingPrefill: options?.thinkingPrefill }),
       ),
     );
     this.staging.trackDispatch(stagingLease, request, (error) => {
@@ -5858,6 +5865,7 @@ function isSteerableQueuedMessage(message: QueuedMessage): message is QueuedProm
   return (
     isPromptQueuedMessage(message) &&
     message.inlineSkillActivations === undefined &&
+    message.thinkingPrefill === undefined &&
     message.holdUntilTurnEnds !== true
   );
 }
@@ -5870,5 +5878,6 @@ function toSteerInputItem(message: QueuedPromptMessage): SteerInputItem {
     videoAttachmentIds: message.videoAttachmentIds,
     mediaSnapshots: message.mediaSnapshots,
     inlineSkillActivations: message.inlineSkillActivations,
+    thinkingPrefill: message.thinkingPrefill,
   };
 }
