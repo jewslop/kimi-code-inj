@@ -63,7 +63,7 @@ export function withThinkingPrefill(
     ...request,
     protocol: {
       ...request.protocol,
-      options: { ...request.protocol.options, thinkingPrefill: prefill },
+      options: { ...(request.protocol.options as Record<string, unknown>), thinkingPrefill: prefill },
     },
   };
 }
