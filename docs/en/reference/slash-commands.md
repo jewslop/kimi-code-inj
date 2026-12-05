@@ -65,6 +65,8 @@ Some commands are only available in the idle state. Executing these commands whi
 | `/tower <base-branch>` | — | Enable Tower and set or re-anchor the local base branch that missions merge into; this does not send an objective | Yes |
 | `/tower teardown` | — | Ask the agent to remove eligible mission worktrees while protecting dirty or live-agent worktrees; branches and `.tower/comms/` are kept, and Tower mode stays on | Yes |
 | `/goal [...]` | — | Start or manage an autonomous goal | See below |
+| `/inj <text>` | — | Send `<text>` with a thinking prefix appended as a trailing partial assistant message, so the model resumes reasoning from it instead of starting cold. Needs thinking on and a Kimi model; the experimental `thinking_prefill` flag must stay on. Prefix comes from `/inj-setup`. See [Thinking prefix](../guides/thinking-prefill.md) | Yes |
+| `/inj-setup [default\|custom\|edit\|show\|set <text>]` | — | Choose the prefix `/inj` sends: the built-in default, a saved custom text, or nothing yet. The setting is stored in `tui.toml` | Yes |
 
 Tower is experimental. For enablement, workflow, safety, and cleanup boundaries, see [Tower multi-agent collaboration](../guides/tower.md).
 
