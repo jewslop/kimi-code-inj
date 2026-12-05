@@ -42,6 +42,7 @@ function historyEntryFromContextWithOptions(
       const attributes = compactAttributes<UserMessageAttributes>({
         ...base,
         promptId: entry.id,
+        thinkingPrefill: entry.thinkingPrefill,
       });
       return {
         role: 'user',
@@ -105,6 +106,7 @@ export function contextFromHistoryEntry(
     readonly llmTiming?: ContextMessage['llmTiming'];
     readonly note?: string;
     readonly durationMs?: number;
+    readonly thinkingPrefill?: string;
   } | undefined;
   const legacy = entry as ContextMessage;
   const displays = toolCallDisplays !== undefined && Object.keys(toolCallDisplays).length > 0
@@ -135,6 +137,7 @@ export function contextFromHistoryEntry(
       llmTiming: attributes?.llmTiming ?? legacy.llmTiming,
       note,
       durationMs: attributes?.durationMs ?? legacy.durationMs,
+      thinkingPrefill: attributes?.thinkingPrefill ?? legacy.thinkingPrefill,
       toolCallDisplays: displays,
     }).filter(([, value]) => value !== undefined),
   ) as ContextMessage;

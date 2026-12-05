@@ -225,6 +225,7 @@ export interface PromptPayload {
   readonly input: readonly ContentPart[];
   readonly promptId?: string;
   readonly rejectIfBusy?: boolean;
+  readonly thinkingPrefill?: string;
 }
 
 export interface PromptAdmission {

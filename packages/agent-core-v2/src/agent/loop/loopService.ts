@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Disposable, toDisposable, type IDisposable } from '#/_base/di/lifecycle';
 import { IInstantiationService } from '#/_base/di/instantiation';
 import { ILogService } from '#/_base/log/log';
+import { IFlagService } from '#/app/flag/flag';
 import { LifecycleScope } from '#/app/scopes';
 import { ScopeActivation, registerScopedService } from '#/_base/di/scope';
 import { defineState } from '#/state/state';
@@ -18,6 +19,13 @@ import { timeoutOutcome } from '#/_base/utils/promise';
 import { AgentLoopRequestObserver } from './requestObservation';
 import { registerAgentMediaPolicy, registerAgentMediaTools } from './mediaPolicy';
 import type { RequestConfigSnapshot } from './requesterContract';
+import {
+  assertThinkingPrefillSupported,
+  THINKING_PREFILL_FLAG_ENV,
+  THINKING_PREFILL_FLAG_ID,
+  withThinkingPrefill,
+  type ThinkingPrefillSupport,
+} from './thinkingPrefill';
 import { AgentLoopProjector } from './projector';
 import { createStructureRecovery, createStructureResolver } from './projectionPolicy';
 import { createToolSelectResolver } from './toolSelectPolicy';
@@ -75,6 +83,7 @@ import {
   type ResolvedAgentProfile,
   type SystemPromptContext,
 } from '#/agent/profile/profile';
+import type { LlmResolver } from '@moonshot-ai/core/llm/policy/resolver';
 import type {
   LlmRequest,
   LlmRequestModel,
@@ -242,6 +251,7 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     @IAgentMediaResolverService private readonly mediaResolver: IAgentMediaResolverService,
     @IAgentTaskOutputService private readonly taskOutputs: IAgentTaskOutputService,
     @IManagedPolicyService private readonly managedPolicy: IManagedPolicyService,
+    @IFlagService private readonly flags: IFlagService,
   ) {
     super();
     const space = this.scopeContext.agentContext.space;
@@ -474,6 +484,24 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     });
   }
 
+  private thinkingPrefillSupport(): ThinkingPrefillSupport {
+    const resolved = this.profile.resolveModelContext();
+    const model = this.providerCatalog.get(resolved.modelAlias);
+    return {
+      providerType: model.providerType,
+      protocol: model.protocol,
+      thinking: resolved.thinkingLevel,
+    };
+  }
+
+  private assertThinkingPrefillEnabled(): void {
+    if (this.flags.enabled(THINKING_PREFILL_FLAG_ID)) return;
+    throw new Error2(
+      ErrorCodes.REQUEST_INVALID,
+      `thinking prefill is disabled (${THINKING_PREFILL_FLAG_ENV}=0)`,
+    );
+  }
+
   requestConfigSnapshot(profile = this.profileAdapter.snapshot()): RequestConfigSnapshot {
     return {
       resolved: this.profile.resolveModelContext(profile),
@@ -492,6 +520,11 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
       maxContextSize: resolved.model.maxContextSize,
       maxInputSize: resolved.model.maxInputSize,
     };
+    const support: ThinkingPrefillSupport = {
+      providerType: model.providerType,
+      protocol: model.protocol,
+      thinking: resolved.thinkingLevel,
+    };
     const params: InitializedLlmRequestPart = {
       ...config.params,
       model: {
@@ -508,7 +541,16 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
       profile: { systemPrompt: config.systemPrompt },
       attributes: { modelAlias: resolved.modelAlias, providerType: model.providerType },
       policy: {
-        resolvers: [{ id: 'compaction-budget', resolve: async (request: LlmRequest) => withCompactionUsageBudget(request) }],
+        resolvers: [
+          { id: 'compaction-budget', resolve: async (request: LlmRequest) => withCompactionUsageBudget(request) },
+          {
+            id: 'thinking-prefill',
+            resolve: async (request: LlmRequest): Promise<LlmRequest> =>
+              this.flags.enabled(THINKING_PREFILL_FLAG_ID)
+                ? withThinkingPrefill(request, support)
+                : request,
+          },
+        ] satisfies LlmResolver[],
         retry: {
           maxAttemptsPerStep: this.config.get<LoopControl>(LOOP_CONTROL_SECTION)?.maxAttemptsPerStep,
           infiniteRetry: this.infiniteRetryEnabled,
@@ -950,6 +992,11 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
   private async submitClient(payload: PromptPayload): Promise<PromptLaunchResult | undefined> {
     const text = promptMetadataTextFromContentParts(payload.input);
     const rejectIfBusy = payload.rejectIfBusy === true;
+    const thinkingPrefill = payload.thinkingPrefill?.trim();
+    if (thinkingPrefill !== undefined && thinkingPrefill !== '') {
+      this.assertThinkingPrefillEnabled();
+      assertThinkingPrefillSupported(this.thinkingPrefillSupport());
+    }
     const admission = this.beginPromptAdmission(payload.promptId);
     let id: string;
     let wouldQueue: boolean;
@@ -963,7 +1010,11 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
       ({ id } = this.submit({
         role: 'user',
         content: [...payload.input],
-        attributes: { promptId: payload.promptId, origin: { kind: 'user' } },
+        attributes: {
+          promptId: payload.promptId,
+          origin: { kind: 'user' },
+          ...(thinkingPrefill === undefined || thinkingPrefill === '' ? {} : { thinkingPrefill }),
+        },
       }));
     } finally {
       admission.dispose();
