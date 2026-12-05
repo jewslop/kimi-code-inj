@@ -40,6 +40,7 @@ export interface OpenAIOptions {
   readonly detectedReasoningKey?: string | (() => string | undefined);
   readonly onReasoningKey?: (reasoningKey: string) => void;
   readonly toolMessageConversion?: ToolMessageConversion;
+  readonly thinkingPrefill?: string;
 }
 
 function createClient(endpoint: ResolvedEndpoint): OpenAI {

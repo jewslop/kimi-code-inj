@@ -191,6 +191,41 @@ export const kimiOpenAIEncodeFixtures = [{
     },
   },
 }, {
+  name: 'kimi-openai-thinking-prefill',
+  module: testModule({
+    model: { ...TEST_MODEL, thinking: { effort: 'high' } },
+    messages: [{ role: 'user', content: [{ type: 'text', text: '23 * 17 = ?' }] }],
+    options: { thinkingPrefill: 'I should compute the product. 23 * 10 = 230 and 23 * ' },
+  }),
+  expected: {
+    params: {
+      model: 'test-model',
+      messages: [
+        { role: 'user', content: '23 * 17 = ?' },
+        {
+          role: 'assistant',
+          content: '',
+          reasoning_content: 'I should compute the product. 23 * 10 = 230 and 23 *',
+          partial: true,
+        },
+      ],
+      thinking: { type: 'enabled', effort: 'high' },
+    },
+  },
+}, {
+  name: 'kimi-openai-thinking-prefill-skipped-without-thinking',
+  module: testModule({
+    model: { ...TEST_MODEL, thinking: { effort: 'off' } },
+    options: { thinkingPrefill: 'I should compute the product.' },
+  }),
+  expected: {
+    params: {
+      model: 'test-model',
+      messages: [{ role: 'user', content: 'hi' }],
+      thinking: { type: 'disabled' },
+    },
+  },
+}, {
   name: 'kimi-openai-cache-key',
   module: testModule({
     model: { ...TEST_MODEL, cacheKey: 'kimi-cache-1' },

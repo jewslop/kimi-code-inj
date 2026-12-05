@@ -171,6 +171,24 @@ export const kimiOpenAIProtocol = openAIProtocol.with((base) => ({
     const options = { ...module.options, extras: { ...extras, ...extraBody } };
     return base.flatten(native, { ...module, options });
   },
+  finalize: (native, module) => {
+    const thinking = module.model.thinking;
+    if (thinking === undefined || thinking.effort === 'off') return native;
+    const prefill = module.options?.thinkingPrefill?.trim();
+    if (prefill === undefined || prefill === '') return native;
+    return {
+      ...native,
+      messages: [
+        ...native.messages,
+        {
+          role: 'assistant',
+          content: '',
+          reasoning_content: prefill,
+          partial: true,
+        } as unknown as OpenAINativeMessage,
+      ],
+    };
+  },
   decodeError: withKimiErrors(base),
 }));
 
