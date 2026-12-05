@@ -5617,6 +5617,11 @@
             "deprecated": true,
             "minLength": 1,
             "type": "string"
+          },
+          "thinking_prefill": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [

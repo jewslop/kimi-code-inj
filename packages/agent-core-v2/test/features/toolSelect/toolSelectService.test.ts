@@ -339,6 +339,10 @@ class FakeLoopService extends StubEffectiveProfileReader implements IAgentLoopSe
     throw new Error('unused in this suite');
   }
 
+  assertThinkingPrefill(): never {
+    throw new Error('unused in this suite');
+  }
+
   notify(): never {
     throw new Error('unused in this suite');
   }

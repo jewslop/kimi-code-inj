@@ -183,7 +183,10 @@ export class Session {
     });
   }
 
-  async prompt(input: string | PromptInput, options?: { promptId?: string }): Promise<void> {
+  async prompt(
+    input: string | PromptInput,
+    options?: { promptId?: string; thinkingPrefill?: string },
+  ): Promise<void> {
     this.ensureOpen();
     if (options?.promptId !== undefined && options.promptId.length === 0) {
       throw new TypeError('promptId must not be empty');
@@ -192,13 +195,18 @@ export class Session {
       sessionId: this.id,
       input: normalizePromptInput(input),
       promptId: options?.promptId,
+      thinkingPrefill: options?.thinkingPrefill,
     });
   }
 
   async promptWithSkills(
     input: string | PromptInput,
     skills: readonly PromptSkillActivation[],
-    options?: { readonly steerIfActive?: boolean; readonly promptId?: string },
+    options?: {
+      readonly steerIfActive?: boolean;
+      readonly promptId?: string;
+      readonly thinkingPrefill?: string;
+    },
   ): Promise<PromptSubmissionResult> {
     this.ensureOpen();
     if (options?.promptId !== undefined && options.promptId.length === 0) {
@@ -210,6 +218,7 @@ export class Session {
       skills,
       steerIfActive: options?.steerIfActive,
       promptId: options?.promptId,
+      thinkingPrefill: options?.thinkingPrefill,
     });
   }
 
@@ -236,7 +245,7 @@ export class Session {
 
   async steer(
     input: string | PromptInput,
-    options?: { promptId?: string },
+    options?: { promptId?: string; thinkingPrefill?: string },
   ): Promise<PromptSubmissionResult> {
     this.ensureOpen();
     if (options?.promptId !== undefined && options.promptId.length === 0) {
@@ -246,6 +255,7 @@ export class Session {
       sessionId: this.id,
       input: normalizePromptInput(input),
       promptId: options?.promptId,
+      thinkingPrefill: options?.thinkingPrefill,
     });
   }
 

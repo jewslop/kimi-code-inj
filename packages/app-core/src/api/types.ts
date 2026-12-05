@@ -542,6 +542,7 @@ export interface PromptSubmission {
   goalObjective?: string;
   goalControl?: 'pause' | 'resume' | 'cancel' | 'edit';
   skills?: AppSkillRef[];
+  thinkingPrefill?: string;
 }
 
 export interface PromptSubmitResult {

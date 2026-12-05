@@ -34,7 +34,11 @@ export type SteerResult = import('@moonshot-ai/agent-core-v2/agent/loop/loop').S
 export type AgentSteerEntry = {
   readonly role: 'user';
   readonly content: readonly ContentPart[];
-  readonly attributes: { readonly origin: { readonly kind: 'user' } };
+  readonly attributes: {
+    readonly origin: { readonly kind: 'user' };
+    readonly promptId?: string;
+    readonly thinkingPrefill?: string;
+  };
 };
 export type PromptWithSkillsInput = Omit<Parameters<IAgentSkillService['promptWithSkills']>[0], 'input'> & {
   input: readonly ContentPart[];
@@ -78,9 +82,14 @@ export interface AgentFacade {
     input: readonly ContentPart[];
     promptId?: string;
     rejectIfBusy?: boolean;
+    thinkingPrefill?: string;
   }): Promise<PromptLaunchResult>;
   promptWithSkills(input: PromptWithSkillsInput): Promise<PromptWithSkillsResult>;
-  steer(input: { input: readonly ContentPart[]; promptId?: string }): Promise<SteerResult>;
+  steer(input: {
+    input: readonly ContentPart[];
+    promptId?: string;
+    thinkingPrefill?: string;
+  }): Promise<SteerResult>;
   activateSkill(input: { name: string; path?: string; args?: string }): Promise<PromptLaunchResult>;
   cancel(input?: { turnId?: number; promptId?: string }): Promise<void>;
   runShellCommand(input: { command: string; commandId?: string }): Promise<ShellCommandResult>;
@@ -119,6 +128,7 @@ export function createAgentFacade(call: ScopedCaller, scope: ScopeRef): AgentFac
         attributes: {
           origin: { kind: 'user' },
           ...(input.promptId === undefined ? {} : { promptId: input.promptId }),
+          ...(input.thinkingPrefill === undefined ? {} : { thinkingPrefill: input.thinkingPrefill }),
         },
       };
       return call(scope, 'agentLoopService', 'notifyClient', [entry]) as Promise<SteerResult>;

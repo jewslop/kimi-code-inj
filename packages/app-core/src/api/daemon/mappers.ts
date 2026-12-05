@@ -477,6 +477,7 @@ export function toWirePromptSubmission(input: PromptSubmission): WirePromptSubmi
     goal_objective: input.goalObjective,
     goal_control: input.goalControl,
     skills: input.skills,
+    thinking_prefill: input.thinkingPrefill,
   };
 }
 

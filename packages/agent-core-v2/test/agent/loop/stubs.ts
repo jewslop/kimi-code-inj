@@ -216,6 +216,7 @@ export function stubLoopWithHooks(options: StubLoopOptions = {}): StubLoop {
         pending.push({ kind: 'message', message: contextFromHistoryEntry(entry) });
       }
     },
+    assertThinkingPrefill: () => {},
     notifyClient: async (input: LoopNotifyMessage) => {
       const { id } = stub.notify(input);
       const snapshot = stub.promptSnapshot(id);

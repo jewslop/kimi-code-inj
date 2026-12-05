@@ -387,6 +387,7 @@ export interface WirePromptSubmission {
   goal_objective?: string;
   goal_control?: 'pause' | 'resume' | 'cancel' | 'edit';
   skills?: { name: string; args?: string }[];
+  thinking_prefill?: string;
 }
 
 export interface WirePromptSubmitResult {

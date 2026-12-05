@@ -494,6 +494,11 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     };
   }
 
+  assertThinkingPrefill(): void {
+    this.assertThinkingPrefillEnabled();
+    assertThinkingPrefillSupported(this.thinkingPrefillSupport());
+  }
+
   private assertThinkingPrefillEnabled(): void {
     if (this.flags.enabled(THINKING_PREFILL_FLAG_ID)) return;
     throw new Error2(
@@ -994,8 +999,7 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     const rejectIfBusy = payload.rejectIfBusy === true;
     const thinkingPrefill = payload.thinkingPrefill?.trim();
     if (thinkingPrefill !== undefined && thinkingPrefill !== '') {
-      this.assertThinkingPrefillEnabled();
-      assertThinkingPrefillSupported(this.thinkingPrefillSupport());
+      this.assertThinkingPrefill();
     }
     const admission = this.beginPromptAdmission(payload.promptId);
     let id: string;

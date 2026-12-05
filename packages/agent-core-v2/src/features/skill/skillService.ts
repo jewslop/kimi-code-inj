@@ -144,6 +144,7 @@ export class AgentSkillService extends Disposable implements IAgentSkillService 
     if (input.input.length === 0) {
       throw new Error2(ErrorCodes.REQUEST_INVALID, 'promptWithSkills requires a non-empty prompt');
     }
+    if (input.thinkingPrefill !== undefined) this.loop.assertThinkingPrefill();
     if (input.skills.length === 0) {
       throw new Error2(
         ErrorCodes.REQUEST_INVALID,
@@ -210,6 +211,7 @@ export class AgentSkillService extends Disposable implements IAgentSkillService 
         content: [...prepared.map((activation) => activation.part), ...input.input],
         attributes: {
           promptId: input.promptId,
+          ...(input.thinkingPrefill === undefined ? {} : { thinkingPrefill: input.thinkingPrefill }),
           origin: {
             kind: 'user',
             skillActivations: prepared.map((activation) => activation.entry),
