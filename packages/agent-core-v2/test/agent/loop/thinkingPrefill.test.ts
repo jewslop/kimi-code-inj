@@ -77,6 +77,26 @@ describe('trailingThinkingPrefill', () => {
     ).toBeUndefined();
   });
 
+  it('keeps the prefix when a reminder injection follows it', () => {
+    const base = withPrefill('step one.');
+    const reminder = {
+      role: 'user' as const,
+      content: [{ type: 'text' as const, text: 'reminder' }],
+      attributes: { origin: { kind: 'injection' as const, variant: 'date' } },
+    };
+    expect(
+      trailingThinkingPrefill({ ...base, content: { messages: [...base.content.messages, reminder] } }),
+    ).toBe('step one.');
+  });
+
+  it('stops at a newer user prompt after the prefix', () => {
+    const base = withPrefill('step one.');
+    const newer = { role: 'user' as const, content: [{ type: 'text' as const, text: 'newer' }] };
+    expect(
+      trailingThinkingPrefill({ ...base, content: { messages: [...base.content.messages, newer] } }),
+    ).toBeUndefined();
+  });
+
   it('ignores a trailing message that is not from the user', () => {
     const base = withPrefill('step one.');
     const assistant = {
@@ -104,8 +124,8 @@ describe('withThinkingPrefill', () => {
     expect(withThinkingPrefill(base, KIMI)).toBe(base);
   });
 
-  it('returns the request untouched when the model cannot take it', () => {
+  it('throws when the model cannot take it', () => {
     const base = withPrefill('step one.');
-    expect(withThinkingPrefill(base, { ...KIMI, thinking: 'off' })).toBe(base);
+    expect(() => withThinkingPrefill(base, { ...KIMI, thinking: 'off' })).toThrow(/\/thinking/);
   });
 });

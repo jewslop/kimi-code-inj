@@ -484,7 +484,16 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     });
   }
 
-  private thinkingPrefillSupport(): ThinkingPrefillSupport {
+  private thinkingPrefillSupport(): ThinkingPrefillSupport | undefined {
+    try {
+      return this.resolvedThinkingPrefillSupport();
+    } catch (error) {
+      if (error instanceof Error2 && error.code === ErrorCodes.MODEL_NOT_CONFIGURED) return undefined;
+      throw error;
+    }
+  }
+
+  private resolvedThinkingPrefillSupport(): ThinkingPrefillSupport {
     const resolved = this.profile.resolveModelContext();
     const model = this.providerCatalog.get(resolved.modelAlias);
     return {
@@ -496,7 +505,8 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
 
   assertThinkingPrefill(): void {
     this.assertThinkingPrefillEnabled();
-    assertThinkingPrefillSupported(this.thinkingPrefillSupport());
+    const support = this.thinkingPrefillSupport();
+    if (support !== undefined) assertThinkingPrefillSupported(support);
   }
 
   private assertThinkingPrefillEnabled(): void {
@@ -999,9 +1009,7 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     const text = promptMetadataTextFromContentParts(payload.input);
     const rejectIfBusy = payload.rejectIfBusy === true;
     const thinkingPrefill = payload.thinkingPrefill?.trim();
-    if (thinkingPrefill !== undefined && thinkingPrefill !== '') {
-      this.assertThinkingPrefill();
-    }
+    if (thinkingPrefill !== undefined && thinkingPrefill !== '') this.assertThinkingPrefill();
     const admission = this.beginPromptAdmission(payload.promptId);
     let id: string;
     let wouldQueue: boolean;

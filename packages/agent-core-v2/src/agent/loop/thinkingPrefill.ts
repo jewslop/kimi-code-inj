@@ -47,10 +47,15 @@ export function assertThinkingPrefillSupported(support: ThinkingPrefillSupport):
 
 export function trailingThinkingPrefill(request: LlmRequest): string | undefined {
   if (request.attributes?.kind !== 'loop') return undefined;
-  const last = request.content.messages.at(-1);
-  if (last === undefined || last.role !== 'user') return undefined;
-  const prefill = last.attributes?.thinkingPrefill?.trim();
-  return prefill === undefined || prefill === '' ? undefined : prefill;
+  const { messages } = request.content;
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index]!;
+    if (message.role !== 'user') return undefined;
+    if (message.attributes?.origin?.kind === 'injection') continue;
+    const prefill = message.attributes?.thinkingPrefill?.trim();
+    return prefill === undefined || prefill === '' ? undefined : prefill;
+  }
+  return undefined;
 }
 
 export function withThinkingPrefill(
@@ -58,7 +63,8 @@ export function withThinkingPrefill(
   support: ThinkingPrefillSupport,
 ): LlmRequest {
   const prefill = trailingThinkingPrefill(request);
-  if (prefill === undefined || thinkingPrefillSupportError(support) !== undefined) return request;
+  if (prefill === undefined) return request;
+  assertThinkingPrefillSupported(support);
   return {
     ...request,
     protocol: {
