@@ -1,6 +1,7 @@
-import { held, say, withUsage } from '@moonshot-ai/testkit/model';
-import { expect, test as base } from 'vitest';
+import { call, held, say, withUsage } from '@moonshot-ai/testkit/model';
+import { expect, test as base, vi } from 'vitest';
 
+import { IAgentLoopService } from '#/agent/loop/loop';
 import { createTestAgent, takeRequestsWithoutModel, testkitAgentFixtures, type TestkitAgentFixtures } from '../../harness';
 
 const test = base.extend<TestkitAgentFixtures>(testkitAgentFixtures());
@@ -20,6 +21,32 @@ test('drives the engine from the shared testkit script and reads the request the
     { role: 'assistant', text: 'Hello from the agent.' },
     { role: 'user', text: 'Do you remember?' },
   ]);
+});
+
+test('keeps a thinking prefill on the request after an ordinary tool call', async ({ agent, model }) => {
+  vi.stubEnv('KIMI_CODE_EXPERIMENTAL_THINKING_PREFILL', '1');
+  agent.configure({ modelCapabilities: { thinking: true, tool_use: true } });
+  agent.get(IAgentLoopService).update({ thinkingLevel: 'high' });
+  model.script(call('TodoList', { todos: [] }, { id: 'call-cleanup' }), say('Done.'));
+  model.expectCacheBreak('the assistant response replaces the partial thinking prefill', { at: 'history' });
+
+  await agent.rpc.prompt({
+    input: [{ type: 'text', text: 'Clean up the flow.' }],
+    thinkingPrefill: 'Use ordinary tools for the cleanup.',
+  });
+  expect(await agent.untilTurnEnd()).toContainEqual(completed);
+
+  const requests = model.requests('main');
+  expect(requests).toHaveLength(2);
+  for (const request of requests) {
+    const body = request.body as {
+      readonly messages: readonly { readonly role: string; readonly reasoning_content?: string }[];
+    };
+    expect(body.messages.at(-1)).toMatchObject({
+      role: 'assistant',
+      reasoning_content: 'Use ordinary tools for the cleanup.',
+    });
+  }
 });
 
 test('holds the provider stream at a named point until the test releases it', async ({ agent, model }) => {

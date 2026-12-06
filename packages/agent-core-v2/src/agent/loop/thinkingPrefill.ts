@@ -48,10 +48,24 @@ export function assertThinkingPrefillSupported(support: ThinkingPrefillSupport):
 export function trailingThinkingPrefill(request: LlmRequest): string | undefined {
   if (request.attributes?.kind !== 'loop') return undefined;
   const { messages } = request.content;
+  let sawToolResult = false;
+  let continuesOrdinaryToolCalls: boolean | undefined;
   for (let index = messages.length - 1; index >= 0; index -= 1) {
     const message = messages[index]!;
-    if (message.role !== 'user') return undefined;
+    if (message.role === 'tool' && continuesOrdinaryToolCalls === undefined) {
+      sawToolResult = true;
+      continue;
+    }
+    if (message.role === 'assistant' && continuesOrdinaryToolCalls === undefined) {
+      continuesOrdinaryToolCalls =
+        sawToolResult &&
+        message.toolCalls.length > 0 &&
+        message.toolCalls.every((call) => call.name !== 'AskUserQuestion');
+      continue;
+    }
+    if (message.role !== 'user') continue;
     if (message.attributes?.origin?.kind === 'injection') continue;
+    if (continuesOrdinaryToolCalls === false) return undefined;
     const prefill = message.attributes?.thinkingPrefill?.trim();
     return prefill === undefined || prefill === '' ? undefined : prefill;
   }

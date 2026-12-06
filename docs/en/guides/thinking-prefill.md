@@ -2,12 +2,12 @@
 
 `/inj <text>` sends a normal prompt with a thinking prefix. The prefix is added to the request as a trailing assistant message that has `partial: true` and only `reasoning_content` filled in. The provider treats that message as the model's own unfinished reasoning, so the model continues it rather than thinking from zero.
 
-This is useful for steering how the model reasons: "check the call sites first", "assume the bug is in the cache", "plan before editing". It costs one short extra message on the first step of the turn, and nothing after that.
+This is useful for steering how the model reasons: "check the call sites first", "assume the bug is in the cache", "plan before editing". The prefix is included on the first step and on later steps that follow ordinary tool calls in the same turn. It is omitted immediately after an `AskUserQuestion` call, and a later ordinary tool call enables it again. The available tools and their deferred or inline filtering stay unchanged.
 
 ## Requirements
 
 - The experimental `thinking_prefill` flag must be on. `KIMI_CODE_EXPERIMENTAL_THINKING_PREFILL=0` turns it off.
-- Thinking must be enabled for the model; with thinking off the prefix is dropped silently.
+- Thinking must be enabled for the model; with thinking off the prompt is rejected before the turn starts.
 - The provider must speak the Kimi protocol. An OpenAI-compatible endpoint without Kimi's partial assistant support is rejected before the turn starts.
 
 Failures are reported to you before the turn is admitted, never half-way through it.

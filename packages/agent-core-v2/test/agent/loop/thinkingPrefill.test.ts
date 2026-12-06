@@ -97,16 +97,70 @@ describe('trailingThinkingPrefill', () => {
     ).toBeUndefined();
   });
 
-  it('ignores a trailing message that is not from the user', () => {
+  it('keeps the prefix after an ordinary tool call', () => {
     const base = withPrefill('step one.');
     const assistant = {
       role: 'assistant' as const,
-      content: [{ type: 'text' as const, text: 'ok' }],
-      toolCalls: [],
+      content: [],
+      toolCalls: [{ type: 'function' as const, id: 'call-read', name: 'Read', arguments: '{}' }],
     };
+    const result = { role: 'tool' as const, content: [], toolCallId: 'call-read' };
+    expect(
+      trailingThinkingPrefill({
+        ...base,
+        content: { messages: [...base.content.messages, assistant, result] },
+      }),
+    ).toBe('step one.');
+  });
+
+  it('stops at a trailing assistant message that called no tool', () => {
+    const base = withPrefill('step one.');
+    const assistant = { role: 'assistant' as const, content: [{ type: 'text' as const, text: 'ok' }], toolCalls: [] };
     expect(
       trailingThinkingPrefill({ ...base, content: { messages: [...base.content.messages, assistant] } }),
     ).toBeUndefined();
+  });
+
+  it('skips the request that follows an AskUserQuestion call', () => {
+    const base = withPrefill('step one.');
+    const assistant = {
+      role: 'assistant' as const,
+      content: [],
+      toolCalls: [
+        { type: 'function' as const, id: 'call-question', name: 'AskUserQuestion', arguments: '{}' },
+      ],
+    };
+    const result = { role: 'tool' as const, content: [], toolCallId: 'call-question' };
+    expect(
+      trailingThinkingPrefill({
+        ...base,
+        content: { messages: [...base.content.messages, assistant, result] },
+      }),
+    ).toBeUndefined();
+  });
+
+  it('resumes after an ordinary tool call that follows a question', () => {
+    const base = withPrefill('step one.');
+    const question = {
+      role: 'assistant' as const,
+      content: [],
+      toolCalls: [
+        { type: 'function' as const, id: 'call-question', name: 'AskUserQuestion', arguments: '{}' },
+      ],
+    };
+    const answer = { role: 'tool' as const, content: [], toolCallId: 'call-question' };
+    const ordinary = {
+      role: 'assistant' as const,
+      content: [],
+      toolCalls: [{ type: 'function' as const, id: 'call-read', name: 'Read', arguments: '{}' }],
+    };
+    const result = { role: 'tool' as const, content: [], toolCallId: 'call-read' };
+    expect(
+      trailingThinkingPrefill({
+        ...base,
+        content: { messages: [...base.content.messages, question, answer, ordinary, result] },
+      }),
+    ).toBe('step one.');
   });
 });
 
@@ -122,6 +176,16 @@ describe('withThinkingPrefill', () => {
   it('returns the request untouched without a prefix', () => {
     const base = request();
     expect(withThinkingPrefill(base, KIMI)).toBe(base);
+  });
+
+  it('leaves the ordinary tools view untouched', () => {
+    const tools = [
+      { name: 'Read', description: 'Read a file', parameters: {}, deferred: true as const },
+      { name: 'AskUserQuestion', description: 'Ask a question', parameters: {} },
+    ];
+    const base = { ...withPrefill('step one.'), profile: { tools } };
+    const patched = withThinkingPrefill(base, KIMI);
+    expect(patched.profile?.tools).toBe(tools);
   });
 
   it('throws when the model cannot take it', () => {

@@ -65,7 +65,7 @@
 | `/tower <base-branch>` | — | 开启 Tower，并设定或重新锚定 mission 要合并到的本地 base branch；不会发送任务目标 | 是 |
 | `/tower teardown` | — | 要求 Agent 移除符合条件的 mission worktree，同时保护有未提交改动或有存活 Agent 的 worktree；保留 branch 和 `.tower/comms/`，Tower 模式保持开启 | 是 |
 | `/goal [...]` | — | 开始或管理目标模式 | 见下文 |
-| `/inj <text>` | — | 发送 `<text>`，并在请求末尾附带一条只含 `reasoning_content` 的 partial assistant 消息作为思考前缀，让模型接着这段思路推理。需要开启思考且使用 Kimi 模型，实验开关 `thinking_prefill` 必须保持开启。前缀来自 `/inj-setup` | 是 |
+| `/inj <text>` | — | 发送 `<text>`，并在请求末尾附带一条只含 `reasoning_content` 的 partial assistant 消息作为思考前缀，让模型接着这段思路推理。需要开启思考且使用 Kimi 模型，实验开关 `thinking_prefill` 必须保持开启。前缀来自 `/inj-setup`。详见[思考前缀](../guides/thinking-prefill.md) | 是 |
 | `/inj-setup [default\|custom\|edit\|show\|set <text>]` | — | 选择 `/inj` 使用的前缀：内置默认、已保存的自定义文本。设置保存在 `tui.toml` | 是 |
 
 Tower 是实验功能。开启方式、工作流程、安全边界和清理边界见 [Tower 多 Agent 协作](../guides/tower.md)。
