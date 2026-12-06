@@ -1,5 +1,37 @@
 # @moonshot-ai/kimi-code-sdk
 
+## 0.26.0
+
+### Minor Changes
+
+- [#5831](https://github.com/MoonshotAI/kimi-code/pull/5831) [`59e0a41`](https://github.com/jewslop/kimi-code/commit/59e0a41ab819b1e8d8e6bc697d2bd0ea4f83d9cd) Thanks [@sailist](https://github.com/sailist)! - Support `session.cancel({ promptId })` to cancel only the named prompt: its running turn when already started, or the prompt before its turn runs. Cancelling a named prompt leaves `/init` running and rejects with `prompt.not_found` once the prompt is unknown or already settled; calling `session.cancel()` without options behaves as before.
+
+- [#5831](https://github.com/MoonshotAI/kimi-code/pull/5831) [`59e0a41`](https://github.com/jewslop/kimi-code/commit/59e0a41ab819b1e8d8e6bc697d2bd0ea4f83d9cd) Thanks [@sailist](https://github.com/sailist)! - Forward `prompt.submitted` and `prompt.aborted` on the SDK session event stream. Both types were already part of the public `Event` union; hosts can now observe when the engine accepts a prompt to follow up an early stop, and settle a prompt cancelled before its turn started.
+
+- [`7b0997f`](https://github.com/jewslop/kimi-code/commit/7b0997f80ba18e7b4f3d153015269d7a9654b4ee) Thanks [@jewslop](https://github.com/jewslop)! - Prompts can carry a thinking prefill. The prefix is appended to the request as a trailing assistant message with `partial: true` and only `reasoning_content` set, so the model continues that reasoning instead of starting from scratch: a jailbreak-style nudge on the first step and on later steps after ordinary tool calls. Requests immediately after `AskUserQuestion` omit the prefix, and the tools view stays unchanged. Exposed as `/inj <text>` with a configurable prefix in `/inj-setup`, `thinkingPrefill` on prompt and steer in the SDK, and `thinking_prefill` on the REST prompt body. Gated by the experimental `thinking_prefill` flag; unsupported providers, thinking disabled, or blanks are reported before the turn is admitted. The REST field is optional, so the host contract level stays at 1.
+
+### Patch Changes
+
+- [#5809](https://github.com/MoonshotAI/kimi-code/pull/5809) [`38b3655`](https://github.com/jewslop/kimi-code/commit/38b3655b6e81b0733357cfa01f0bda170b413a2d) Thanks [@liruifengv](https://github.com/liruifengv)! - Notify the engine after managed login, logout, and workspace switches so identity-bound runtime state refreshes from the current account.
+
+- [#5812](https://github.com/MoonshotAI/kimi-code/pull/5812) [`b9e1259`](https://github.com/jewslop/kimi-code/commit/b9e1259e70bfaec992027899292df42e273f8690) Thanks [@RealKai42](https://github.com/RealKai42)! - Bundle MCP reconnect backoff that only starts over after a connection has stayed up for 60 seconds.
+
+- [#5812](https://github.com/MoonshotAI/kimi-code/pull/5812) [`b9e1259`](https://github.com/jewslop/kimi-code/commit/b9e1259e70bfaec992027899292df42e273f8690) Thanks [@RealKai42](https://github.com/RealKai42)! - Bundle stdio MCP cleanup that terminates a disconnected server's process group before a replacement is started.
+
+- [#5922](https://github.com/MoonshotAI/kimi-code/pull/5922) [`8f88a8c`](https://github.com/jewslop/kimi-code/commit/8f88a8c5e407f583bb3ba845416f78ec03eca15d) Thanks [@RealKai42](https://github.com/RealKai42)! - Add `dangerousCommandGuard` to the permission config types: reading config.toml now returns `[permission] dangerous_command_guard`, setting it through the harness config persists across restarts, and a non-boolean value now makes the permission section invalid, as it already was for the engine.
+
+- [#5831](https://github.com/MoonshotAI/kimi-code/pull/5831) [`59e0a41`](https://github.com/jewslop/kimi-code/commit/59e0a41ab819b1e8d8e6bc697d2bd0ea4f83d9cd) Thanks [@sailist](https://github.com/sailist)! - Project legacy SDK and client turn, step, and streaming events from core loop events at the client boundary, retire in-memory turn event translation in the engine, and keep live agent running state accurate when subscribing mid-turn.
+
+- [#5939](https://github.com/MoonshotAI/kimi-code/pull/5939) [`e471088`](https://github.com/jewslop/kimi-code/commit/e471088c15e32792dfa95b73dccc934ba5f81feb) Thanks [@RealKai42](https://github.com/RealKai42)! - Sign-in, sign-out and workspace switching through the harness now read and write config.toml through the engine's config service instead of the SDK's own config schema, so configs the engine accepts no longer make them fail, and sign-out keeps unrelated `[services.*]` entries. They only write the sections the operation changed, and like other engine writes they leave fields bound to environment variables such as `KIMI_WEB_SEARCH_BASE_URL` as they are in the file. The auth facade takes an optional config store; without one it keeps reading and writing the file directly, and it only re-reads config.toml after an operation when a config update callback is set.
+
+- [#5933](https://github.com/MoonshotAI/kimi-code/pull/5933) [`8fffd0e`](https://github.com/jewslop/kimi-code/commit/8fffd0ed92fddbaa511c39d1f27f818c1f2ef7e5) Thanks [@RealKai42](https://github.com/RealKai42)! - Read and write hooks, model `protocol` and `loop_control` in config.toml with the engine's definitions: hooks on the `UserPromptQueued`, `TurnStarted`, `SessionHeartbeat` and `TaskStarted` events and models with `protocol = "google-genai"` are now accepted and listed in plugin info, `loopControl.maxRetriesPerStep` is replaced by `maxAttemptsPerStep`, and the deprecated `max_retries_per_step` and `max_steps_per_run` keys are no longer read as live values or copied to `max_steps_per_turn` when the file is written back.
+
+- [#5955](https://github.com/MoonshotAI/kimi-code/pull/5955) [`e5a18df`](https://github.com/jewslop/kimi-code/commit/e5a18dfbab7d7548e7e05c243ba4300a87d7c9c6) Thanks [@RealKai42](https://github.com/RealKai42)! - Add a workspace-only `@moonshot-ai/kimi-code-sdk/lite` entry that loads without the agent engine. It exports everything the main entry does except the in-process engine harness, the configuration RPC client, the Kimi for Coding provider and the deprecated exports. The main entry re-exports it, so its exports are unchanged.
+
+- [#5917](https://github.com/MoonshotAI/kimi-code/pull/5917) [`20f6d82`](https://github.com/jewslop/kimi-code/commit/20f6d829a009435e8c92382e3d14810b438f992e) Thanks [@RealKai42](https://github.com/RealKai42)! - Define the permission rule schema once in the engine, in a module that does not register a config section on import, and validate config.toml permission rules in the SDK with it instead of a local copy. Accepted values, defaults and validation messages are unchanged.
+
+- [#5906](https://github.com/MoonshotAI/kimi-code/pull/5906) [`7e32763`](https://github.com/jewslop/kimi-code/commit/7e327639985ad4033beabfea0b56c2f4e7738ea2) Thanks [@RealKai42](https://github.com/RealKai42)! - Stop using the `void` operator on values that are not calls: unused bindings take a leading underscore, and reads kept for their effect are assigned to an unused local. No behavior change.
+
 ## 0.25.0
 
 ### Minor Changes

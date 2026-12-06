@@ -1,5 +1,35 @@
 # @moonshot-ai/core
 
+## 0.4.0
+
+### Minor Changes
+
+- [`7b0997f`](https://github.com/jewslop/kimi-code/commit/7b0997f80ba18e7b4f3d153015269d7a9654b4ee) Thanks [@jewslop](https://github.com/jewslop)! - Prompts can carry a thinking prefill. The prefix is appended to the request as a trailing assistant message with `partial: true` and only `reasoning_content` set, so the model continues that reasoning instead of starting from scratch: a jailbreak-style nudge on the first step and on later steps after ordinary tool calls. Requests immediately after `AskUserQuestion` omit the prefix, and the tools view stays unchanged. Exposed as `/inj <text>` with a configurable prefix in `/inj-setup`, `thinkingPrefill` on prompt and steer in the SDK, and `thinking_prefill` on the REST prompt body. Gated by the experimental `thinking_prefill` flag; unsupported providers, thinking disabled, or blanks are reported before the turn is admitted. The REST field is optional, so the host contract level stays at 1.
+
+### Patch Changes
+
+- [#5977](https://github.com/MoonshotAI/kimi-code/pull/5977) [`2d5b605`](https://github.com/jewslop/kimi-code/commit/2d5b605640d9f395e65ab1cca4cda59fe22239ba) Thanks [@sailist](https://github.com/sailist)! - Read append-only JSONL logs by scanning newline bytes within each chunk so single-line records of tens of megabytes are decoded once in linear time.
+
+- [#5831](https://github.com/MoonshotAI/kimi-code/pull/5831) [`59e0a41`](https://github.com/jewslop/kimi-code/commit/59e0a41ab819b1e8d8e6bc697d2bd0ea4f83d9cd) Thanks [@sailist](https://github.com/sailist)! - Add first-class quiescence and history holds, startup scheduling gates, and event-driven quiesce-and-close in the core loop actor, route all inputs into the core mailbox, and allow held loops with only pending reminders to quiesce immediately.
+
+- [#5681](https://github.com/MoonshotAI/kimi-code/pull/5681) [`d219188`](https://github.com/jewslop/kimi-code/commit/d219188653561c675768f45cab4aa1d0a732d333) Thanks [@sailist](https://github.com/sailist)! - Prune unanswered tool calls from failed or aborted turns when assembling model request history in the core loop.
+
+- [#5681](https://github.com/MoonshotAI/kimi-code/pull/5681) [`d219188`](https://github.com/jewslop/kimi-code/commit/d219188653561c675768f45cab4aa1d0a732d333) Thanks [@sailist](https://github.com/sailist)! - Report provider-filtered and maximum-step terminations as failed outcomes in the core loop's turn-ended event.
+
+- [#5681](https://github.com/MoonshotAI/kimi-code/pull/5681) [`d219188`](https://github.com/jewslop/kimi-code/commit/d219188653561c675768f45cab4aa1d0a732d333) Thanks [@sailist](https://github.com/sailist)! - Converge step-hook terminal outcomes in the core loop and commit turn-ended records through the loop journal, publishing the core turn-ended event at the in-memory commit boundary before disk flush.
+
+- [#6015](https://github.com/MoonshotAI/kimi-code/pull/6015) [`220db5f`](https://github.com/jewslop/kimi-code/commit/220db5fc1d3c7516b6c485dc2cb7862dafeb2b77) Thanks [@RealKai42](https://github.com/RealKai42)! - Run each LLM request attempt on its own abort signal that follows the caller's signal and detaches when the attempt ends, so finished requests no longer leave abort listeners on the caller's signal. Before this, every streamed Google GenAI request kept its response stream and request parameters in memory until the session ended, and every OpenAI and Anthropic request kept a small SDK listener.
+
+- [#5681](https://github.com/MoonshotAI/kimi-code/pull/5681) [`d219188`](https://github.com/jewslop/kimi-code/commit/d219188653561c675768f45cab4aa1d0a732d333) Thanks [@sailist](https://github.com/sailist)! - Include turn and step identifiers on emitted loop LLM and tool events, and emit a stable identifier for each step.
+
+- [#5989](https://github.com/MoonshotAI/kimi-code/pull/5989) [`93a518d`](https://github.com/jewslop/kimi-code/commit/93a518d9c492e8fdc5ba708004c8eec11fa1fefc) Thanks [@RealKai42](https://github.com/RealKai42)! - Remove the unused OpenAI error converter `convertOpenAIError`, the tool exchange verifier `verifyToolExchanges`, and the leftover thinking effort hint helper `appendThinkingEffortConfigHint`.
+
+- [#5997](https://github.com/MoonshotAI/kimi-code/pull/5997) [`fb96710`](https://github.com/jewslop/kimi-code/commit/fb9671004f15e994f35cdf56de8f55afd506d261) Thanks [@RealKai42](https://github.com/RealKai42)! - Remove the unused file-backed tool output store `fileOutputStore`.
+
+- [#5831](https://github.com/MoonshotAI/kimi-code/pull/5831) [`59e0a41`](https://github.com/jewslop/kimi-code/commit/59e0a41ab819b1e8d8e6bc697d2bd0ea4f83d9cd) Thanks [@sailist](https://github.com/sailist)! - Retract unannounced turns cancelled in the starting window without emitting turn.ended or consuming a turn id, and replace per-prompt promise bookkeeping with event-derived waitPrompt modes.
+
+- [#5970](https://github.com/MoonshotAI/kimi-code/pull/5970) [`5475c46`](https://github.com/jewslop/kimi-code/commit/5475c4647cf01077dede2936b5adf22f13799990) Thanks [@sailist](https://github.com/sailist)! - Return invalid tool call arguments as a failed tool result instead of retrying the model request with a temporary system reminder. Tool call arguments that are not a JSON object (including whitespace-only text) are normalized to an empty object with an `argumentsError` detail that persists across session restore and replay without leaking into outbound provider payloads, and are rejected before any tool hooks run. Schema validation runs after `validating` gates and before tool preparation and execution, includes the received arguments in the error text, and emits the post-`afterExecute` result in `ToolResultEvent.output` so live events match persisted history.
+
 ## 0.3.0
 
 ### Minor Changes

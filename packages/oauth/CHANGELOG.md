@@ -1,5 +1,15 @@
 # @moonshot-ai/kimi-code-oauth
 
+## 0.6.1
+
+### Patch Changes
+
+- [#5809](https://github.com/MoonshotAI/kimi-code/pull/5809) [`38b3655`](https://github.com/jewslop/kimi-code/commit/38b3655b6e81b0733357cfa01f0bda170b413a2d) Thanks [@liruifengv](https://github.com/liruifengv)! - Notify callers when a login token is granted before managed config provisioning runs.
+
+- [#5989](https://github.com/MoonshotAI/kimi-code/pull/5989) [`93a518d`](https://github.com/jewslop/kimi-code/commit/93a518d9c492e8fdc5ba708004c8eec11fa1fefc) Thanks [@RealKai42](https://github.com/RealKai42)! - Remove the unused `KIMI_CODE_PLATFORM` export.
+
+- [#5964](https://github.com/MoonshotAI/kimi-code/pull/5964) [`c629186`](https://github.com/jewslop/kimi-code/commit/c6291862dea986084ffadc6114e7fd0e753563f1) Thanks [@RealKai42](https://github.com/RealKai42)! - Remove the unused managed Kimi Code provider check and the unused helper that removed an open platform's config.
+
 ## 0.6.0
 
 ### Minor Changes
