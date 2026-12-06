@@ -2,7 +2,7 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "MoonshotAI/kimi-code"
+      "repo": "jewslop/kimi-code"
     }
   ],
   "commit": false,
