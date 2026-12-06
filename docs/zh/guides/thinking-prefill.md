@@ -28,6 +28,12 @@
 
 切回默认前缀时，自定义文本仍会保留，因此切换的成本很低。该设置位于 `tui.toml` 的 `inj` 下。
 
+默认前缀以「Should plan.」结尾，会把第一次思考引向"描述计划"。当模型对请求本身已有看法时，这一步常常变成一段纯文字作答、不调用工具，轮次就此结束。改成直接说要做的事：
+
+    /inj-setup set Act now: call the tools you need instead of describing them. Don't restate the request.
+
+同一个请求：用默认前缀只有一步文字；用上面的前缀会先调用工具，再作答。
+
 ## 与队列的交互
 
 前缀属于一条提示词。如果 Agent 正忙，`/inj` 会像其他消息一样排队，并保留前缀，直到该消息所在的轮次运行。

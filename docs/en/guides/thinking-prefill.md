@@ -28,6 +28,12 @@ opens a picker with the default prefix, your saved custom text, and an editor. T
 
 Custom text is kept when you switch back to the default, so toggling is cheap. The setting lives in `tui.toml` under `inj`.
 
+The default prefix ends in "Should plan.", which steers the first thought toward describing a plan. On a request the model already has an opinion about, that first thought often turns into a prose answer with no tool call, and the turn ends there. Say what you want done instead:
+
+    /inj-setup set Act now: call the tools you need instead of describing them. Don't restate the request.
+
+Same request with the default prefix: one step of prose. With the prefix above: a tool call, then the answer.
+
 ## Interaction with the queue
 
 The prefix belongs to one prompt. If the agent is busy, `/inj` queues like any other message and keeps its prefix until that message's turn runs.
