@@ -24,7 +24,7 @@ import {
   type GoalSnapshot,
   type Session,
 } from '@moonshot-ai/kimi-code-sdk';
-import { call, startFakeModel } from '@moonshot-ai/testkit/model';
+import { call, say, startFakeModel } from '@moonshot-ai/testkit/model';
 import { useKimiServices } from '@moonshot-ai/testkit/vitest';
 import chalk from 'chalk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -4555,7 +4555,7 @@ command = "vim"
     expect(attachFile).toHaveBeenCalledWith(expect.any(Uint8Array), { name: 'original.png', mimeType: 'image/png' });
     expect(dispatch).toHaveBeenCalledWith(expect.arrayContaining([
       expect.objectContaining({ type: 'text', text: expect.stringContaining('kimi-file://f_original') }),
-    ]), ...(goalActive ? [] : [expect.anything()]));
+    ]), ...(goalActive ? [undefined] : [expect.anything()]));
   });
 
   it.each([false, true])('cancels pending original registration before dispatch (goal=%s)', async (goalActive) => {
@@ -7580,7 +7580,7 @@ command = "vim"
 
     driver.handleUserInput('hello mid-goal');
 
-    expect(session.steer).toHaveBeenCalledWith('hello mid-goal');
+    expect(session.steer).toHaveBeenCalledWith('hello mid-goal', undefined);
     expect(session.prompt).not.toHaveBeenCalled();
     expect(driver.state.transcriptEntries).toEqual([
       expect.objectContaining({
@@ -7616,7 +7616,7 @@ command = "vim"
 
       driver.handleUserInput('hello mid-goal');
       await new Promise((resolve) => setImmediate(resolve));
-      expect(session.steer).toHaveBeenCalledWith('hello mid-goal');
+      expect(session.steer).toHaveBeenCalledWith('hello mid-goal', undefined);
       expect(setProgramStatus).not.toHaveBeenCalledWith({ state: 'clear', id: expect.any(String) });
 
       driver.sessionEventHandler.handleEvent(
@@ -7633,7 +7633,7 @@ command = "vim"
       const { driver } = await makeDriver(steer.session);
       driver.state.appState.goal = makeActiveGoalSnapshot();
       driver.handleUserInput('old goal input');
-      expect(steer.session.steer).toHaveBeenCalledWith('old goal input');
+      expect(steer.session.steer).toHaveBeenCalledWith('old goal input', undefined);
 
       (driver as any).session = makeSession();
       driver.sessionEventHandler.handleEvent(
@@ -8672,7 +8672,7 @@ command = "vim"
     );
 
     await vi.waitFor(() => {
-      expect(session.steer).toHaveBeenCalledWith('mid-goal note');
+      expect(session.steer).toHaveBeenCalledWith('mid-goal note', undefined);
     });
     expect(session.prompt).not.toHaveBeenCalled();
     expect(driver.state.queuedMessages).toEqual([]);
@@ -9077,6 +9077,66 @@ capabilities = ["image_in", "video_in"]
       expect(driver.state.activitySpinner).toBeNull();
       model.verify();
     } finally {
+      driver?.state.activitySpinner?.instance.stop();
+      await driver?.closeSession('test').catch(() => {});
+      await harness?.close();
+      await model.close();
+    }
+  }, 20_000);
+
+  it('sends a /inj prompt with the configured prefix as a trailing assistant message', async () => {
+    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_THINKING_PREFILL', '1');
+    const homeDir = await makeTempHome();
+    const workDir = await mkdtemp(join(tmpdir(), 'kimi-code-tui-inj-'));
+    tempDirs.push(workDir);
+    const model = await startFakeModel();
+    model.script(say('Done.'));
+    await writeFile(
+      join(homeDir, 'config.toml'),
+      `\ndefault_model = "stub"\n\n[providers.stub]\ntype = "kimi"\nbase_url = "${model.baseUrl}"\napi_key = "test-key"\n\n[models.stub]\nprovider = "stub"\nmodel = "stub"\nmax_context_size = 262144\ncapabilities = ["thinking"]\n`,
+      'utf-8',
+    );
+
+    let harness: ReturnType<typeof createKimiHarness> | undefined;
+    let driver: MessageDriver | undefined;
+    try {
+      harness = createKimiHarness({
+        homeDir,
+        identity: { productName: 'kimi-code-cli', version: '0.0.0-test', platform: 'kimi_code_cli' },
+      });
+      const startupInput = { ...makeStartupInput(), workDir };
+      startupInput.cliOptions.model = 'stub';
+      driver = new KimiTUI(harness, startupInput) as unknown as MessageDriver;
+      vi.spyOn(driver.state.ui, 'requestRender').mockImplementation(() => {});
+      vi.spyOn(driver.state.terminal, 'setProgress').mockImplementation(() => {});
+      driver.persistInputHistory = vi.fn(async () => {});
+      await driver.init();
+      const session = await harness.createSession({ workDir });
+      await driver.setSession(session);
+      await driver.syncRuntimeState(session);
+      driver.sessionEventHandler.startSubscription();
+
+      driver.handleUserInput('/inj Explain the cache.');
+
+      await vi.waitUntil(() => model.requests('main').length === 1);
+
+      const body = JSON.parse(model.requests('main')[0]!.rawBody) as {
+        messages: readonly { role: string; content: unknown; reasoning_content?: string }[];
+      };
+      const promptAt = body.messages.findIndex((message) =>
+        JSON.stringify(message.content).includes('Explain the cache.'),
+      );
+      expect(promptAt).toBeGreaterThan(0);
+      expect(body.messages.at(-1)).toMatchObject({
+        role: 'assistant',
+        content: '',
+        reasoning_content: 'I should follow the user command. Now consider what to do. Should plan.',
+      });
+
+      await vi.waitUntil(() => driver!.state.appState.streamingPhase === 'idle');
+      model.verify();
+    } finally {
+      vi.unstubAllEnvs();
       driver?.state.activitySpinner?.instance.stop();
       await driver?.closeSession('test').catch(() => {});
       await harness?.close();

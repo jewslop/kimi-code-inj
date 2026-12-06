@@ -2611,7 +2611,9 @@ export class KimiTUI {
         this.dispatchPreparedInput(session, sdkInput, (parts) => {
           this.notePendingSteer([entry], parts);
           if (!this.turnCanAcceptSteer()) this.setSteerEntriesPending([entry], false);
-          return session.steer(parts, { thinkingPrefill: options?.thinkingPrefill }).then((result) => {
+          return session
+            .steer(parts, options?.thinkingPrefill === undefined ? undefined : { thinkingPrefill: options.thinkingPrefill })
+            .then((result) => {
             this.applySteerSubmission([entry], result);
           });
         }),
