@@ -555,7 +555,7 @@ export function normalizeTuiConfig(
         : {
             mode: injMode ?? DEFAULT_INJ_CONFIG.mode,
             customText: config.inj.custom_text ?? config.inj.customText ?? DEFAULT_INJ_CONFIG.customText,
-            seed: config.inj.seed === undefined ? DEFAULT_INJ_CONFIG.seed : config.inj.seed === true || config.inj.seed === 'true',
+            seed: readInjSeed(config.inj.seed, warn),
           },
   });
 }
@@ -607,7 +607,7 @@ export function renderTuiConfig(config: TuiConfig): string {
   const injSection =
     injMode === DEFAULT_INJ_CONFIG.mode &&
     injText === DEFAULT_INJ_CONFIG.customText &&
-    injSeed === DEFAULT_INJ_CONFIG.seed
+    injSeed === (DEFAULT_INJ_CONFIG.seed !== false)
       ? `# [inj]
 # Reasoning prefix for /inj messages; "custom_text" is used when mode is "custom".
 # ${injModeLine('default')}
@@ -661,6 +661,15 @@ function injSeedLine(seed: boolean | undefined): string {
 
 function injModeLine(mode: string | undefined): string {
   return `mode = "${mode ?? 'default'}" # "default" | "custom"`;
+}
+
+function readInjSeed(value: unknown, warn: (message: string) => void): boolean {
+  const fallback = DEFAULT_INJ_CONFIG.seed !== false;
+  if (value === undefined) return fallback;
+  if (value === true || value === 'true') return true;
+  if (value === false || value === 'false') return false;
+  warn(`[tui.toml] ignoring unknown inj seed value: ${formatInvalidTomlValue(value)}`);
+  return fallback;
 }
 
 function formatInvalidTomlValue(value: unknown): string {

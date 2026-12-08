@@ -198,6 +198,20 @@ customText = "alias"
     expect(parseTuiConfig(rendered).inj?.seed).toBe(false);
   });
 
+  it('reads a quoted seed spelling', () => {
+    expect(parseTuiConfig('[inj]\nseed = "false"\n').inj?.seed).toBe(false);
+    expect(parseTuiConfig('[inj]\nseed = "true"\n').inj?.seed).toBe(true);
+  });
+
+  it('keeps the default seed and warns on a garbage seed value', () => {
+    const warnings: string[] = [];
+
+    const config = parseTuiConfig('[inj]\nseed = "maybe"\n', (message) => warnings.push(message));
+
+    expect(config.inj?.seed).toBe(true);
+    expect(warnings).toEqual(['[tui.toml] ignoring unknown inj seed value: "maybe"']);
+  });
+
   it('keeps wheel_scroll_lines commented at auto when creating the default config', async () => {
     const created = await loadTuiConfig(filePath);
 
