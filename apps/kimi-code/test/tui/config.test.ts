@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_TUI_CONFIG,
   DEFAULT_WHEEL_SCROLL_LINES,
+  DEFAULT_INJ_CONFIG,
   detectTuiModeFallback,
   INVALID_TUI_CONFIG_MESSAGE,
   loadTuiConfig,
@@ -86,6 +87,7 @@ auto_install = false
       statusLine: { items: null, command: null },
       markdown: { mermaid: 'final' },
       transcript: { toolCallDensity: 'compact', thinking: 'grouped' },
+      inj: DEFAULT_INJ_CONFIG,
     });
   });
 
@@ -147,6 +149,45 @@ copy_on_select = false
 
     expect(config.copyOnSelect).toBe(false);
     expect(parseTuiConfig(renderTuiConfig(config)).copyOnSelect).toBe(false);
+  });
+
+  it('round-trips the inj prefix through tui.toml and keeps it commented by default', () => {
+    expect(renderTuiConfig(DEFAULT_TUI_CONFIG)).toContain('# [inj]');
+
+    const config = parseTuiConfig(`
+[inj]
+mode = "custom"
+custom_text = "I have already read this repo: editing now —"
+`);
+
+    expect(config.inj).toEqual({
+      mode: 'custom',
+      customText: 'I have already read this repo: editing now —',
+    });
+    expect(parseTuiConfig(renderTuiConfig(config)).inj).toEqual({
+      mode: 'custom',
+      customText: 'I have already read this repo: editing now —',
+    });
+  });
+
+  it('falls back to mode default when mode is garbage but keeps custom_text', () => {
+    const config = parseTuiConfig(`
+[inj]
+mode = "bogus"
+custom_text = "kept"
+`);
+
+    expect(config.inj).toEqual({ mode: 'default', customText: 'kept' });
+  });
+
+  it('accepts the camelCase customText spelling from older hand edits', () => {
+    const config = parseTuiConfig(`
+[inj]
+mode = "custom"
+customText = "alias"
+`);
+
+    expect(config.inj).toEqual({ mode: 'custom', customText: 'alias' });
   });
 
   it('keeps wheel_scroll_lines commented at auto when creating the default config', async () => {
@@ -257,6 +298,7 @@ command = "   "
       statusLine: { items: null, command: null },
       markdown: { mermaid: 'final' },
       transcript: { toolCallDensity: 'compact', thinking: 'grouped' },
+      inj: DEFAULT_INJ_CONFIG,
     });
   });
 
@@ -309,6 +351,7 @@ command = "   "
       statusLine: { items: null, command: null },
       markdown: { mermaid: 'final' },
       transcript: { toolCallDensity: 'compact', thinking: 'grouped' },
+      inj: DEFAULT_INJ_CONFIG,
     });
   });
 

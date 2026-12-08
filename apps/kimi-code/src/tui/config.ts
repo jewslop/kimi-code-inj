@@ -267,6 +267,13 @@ export const TuiConfigFileSchema = z.object({
       thinking: z.unknown().optional(),
     })
     .optional(),
+  inj: z
+    .object({
+      mode: z.unknown().optional(),
+      custom_text: z.string().optional(),
+      customText: z.string().optional(),
+    })
+    .optional(),
 });
 
 export const InjModeSchema = z.enum(['default', 'custom']);
@@ -484,6 +491,16 @@ export function normalizeTuiConfig(
       warn(`[tui.toml] ignoring unknown tui_mode value: ${tuiModeValue}`);
     }
   }
+  const injModeValue = config.inj?.mode;
+  let injMode: InjConfig['mode'] | undefined;
+  if (injModeValue !== undefined) {
+    const parsed = InjModeSchema.safeParse(injModeValue);
+    if (parsed.success) {
+      injMode = parsed.data;
+    } else {
+      warn(`[tui.toml] ignoring unknown inj mode value: ${formatInvalidTomlValue(injModeValue)}`);
+    }
+  }
   return TuiConfigSchema.parse({
     theme: config.theme ?? DEFAULT_TUI_CONFIG.theme,
     tuiMode,
@@ -529,6 +546,13 @@ export function normalizeTuiConfig(
         DEFAULT_TRANSCRIPT_CONFIG.thinking,
       ),
     },
+    inj:
+      config.inj === undefined
+        ? DEFAULT_INJ_CONFIG
+        : {
+            mode: injMode ?? DEFAULT_INJ_CONFIG.mode,
+            customText: config.inj.custom_text ?? config.inj.customText ?? DEFAULT_INJ_CONFIG.customText,
+          },
   });
 }
 
@@ -572,6 +596,17 @@ export function renderTuiConfig(config: TuiConfig): string {
 # ${thinkingLine}
 `
       : `[transcript]\n${densityLine}\n${thinkingLine}\n`;
+  const inj = config.inj ?? DEFAULT_INJ_CONFIG;
+  const injMode = inj.mode ?? DEFAULT_INJ_CONFIG.mode ?? 'default';
+  const injText = inj.customText ?? DEFAULT_INJ_CONFIG.customText;
+  const injSection =
+    injMode === DEFAULT_INJ_CONFIG.mode && injText === DEFAULT_INJ_CONFIG.customText
+      ? `# [inj]
+# Reasoning prefix for /inj messages; "custom_text" is used when mode is "custom".
+# ${injModeLine('default')}
+# custom_text = ""
+`
+      : `[inj]\n${injModeLine(injMode)}\ncustom_text = "${escapeTomlBasicString(injText)}"\n`;
   const statusSection =
     statusLines.length > 0
       ? `[status_line]\n${statusLines.join('\n')}\n`
@@ -608,7 +643,12 @@ auto_install = ${String(config.upgrade.autoInstall)} # true | false
 
 ${markdownSection}
 ${transcriptSection}
+${injSection}
 ${statusSection}`;
+}
+
+function injModeLine(mode: string): string {
+  return `mode = "${mode}" # "default" | "custom"`;
 }
 
 function formatInvalidTomlValue(value: unknown): string {
