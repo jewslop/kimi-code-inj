@@ -176,13 +176,14 @@ export const kimiOpenAIProtocol = openAIProtocol.with((base) => ({
     if (thinking === undefined || thinking.effort === 'off') return native;
     const prefill = module.options?.thinkingPrefill?.trim();
     if (prefill === undefined || prefill === '') return native;
+    const seed = module.options?.thinkingPrefillContent?.trim();
     return {
       ...native,
       messages: [
         ...native.messages,
         {
           role: 'assistant',
-          content: '',
+          content: seed === undefined || seed === '' ? '' : seed,
           reasoning_content: prefill,
           partial: true,
         } as unknown as OpenAINativeMessage,

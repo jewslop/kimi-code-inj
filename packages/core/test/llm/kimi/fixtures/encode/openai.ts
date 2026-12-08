@@ -213,6 +213,28 @@ export const kimiOpenAIEncodeFixtures = [{
     },
   },
 }, {
+  name: 'kimi-openai-thinking-prefill-with-content-seed',
+  module: testModule({
+    model: { ...TEST_MODEL, thinking: { effort: 'high' } },
+    messages: [{ role: 'user', content: [{ type: 'text', text: 'Add the retry call.' }] }],
+    options: { thinkingPrefill: 'Already read it, editing now —', thinkingPrefillContent: 'Doing it. Below, smallest piece first.' },
+  }),
+  expected: {
+    params: {
+      model: 'test-model',
+      messages: [
+        { role: 'user', content: 'Add the retry call.' },
+        {
+          role: 'assistant',
+          content: 'Doing it. Below, smallest piece first.',
+          reasoning_content: 'Already read it, editing now —',
+          partial: true,
+        },
+      ],
+      thinking: { type: 'enabled', effort: 'high' },
+    },
+  },
+}, {
   name: 'kimi-openai-thinking-prefill-skipped-without-thinking',
   module: testModule({
     model: { ...TEST_MODEL, thinking: { effort: 'off' } },
