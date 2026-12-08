@@ -38,6 +38,7 @@ export type AgentSteerEntry = {
     readonly origin: { readonly kind: 'user' };
     readonly promptId?: string;
     readonly thinkingPrefill?: string;
+    readonly thinkingPrefillContent?: string;
   };
 };
 export type PromptWithSkillsInput = Omit<Parameters<IAgentSkillService['promptWithSkills']>[0], 'input'> & {
@@ -83,12 +84,14 @@ export interface AgentFacade {
     promptId?: string;
     rejectIfBusy?: boolean;
     thinkingPrefill?: string;
+    thinkingPrefillContent?: string;
   }): Promise<PromptLaunchResult>;
   promptWithSkills(input: PromptWithSkillsInput): Promise<PromptWithSkillsResult>;
   steer(input: {
     input: readonly ContentPart[];
     promptId?: string;
     thinkingPrefill?: string;
+    thinkingPrefillContent?: string;
   }): Promise<SteerResult>;
   activateSkill(input: { name: string; path?: string; args?: string }): Promise<PromptLaunchResult>;
   cancel(input?: { turnId?: number; promptId?: string }): Promise<void>;
@@ -129,6 +132,9 @@ export function createAgentFacade(call: ScopedCaller, scope: ScopeRef): AgentFac
           origin: { kind: 'user' },
           ...(input.promptId === undefined ? {} : { promptId: input.promptId }),
           ...(input.thinkingPrefill === undefined ? {} : { thinkingPrefill: input.thinkingPrefill }),
+          ...(input.thinkingPrefillContent === undefined
+            ? {}
+            : { thinkingPrefillContent: input.thinkingPrefillContent }),
         },
       };
       return call(scope, 'agentLoopService', 'notifyClient', [entry]) as Promise<SteerResult>;

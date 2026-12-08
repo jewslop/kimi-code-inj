@@ -27,6 +27,7 @@ const promptInputSchema = z.object({
   input: z.array(promptPartSchema),
   promptId: z.string().min(1).optional(),
   thinkingPrefill: z.string().trim().min(1).max(4000).optional(),
+  thinkingPrefillContent: z.string().trim().min(1).max(4000).optional(),
 });
 
 export const promptPayloadSchema = promptInputSchema.extend({
@@ -62,6 +63,7 @@ export const steerEntrySchema = z.object({
     origin: z.object({ kind: z.literal('user') }),
     promptId: z.string().min(1).optional(),
     thinkingPrefill: z.string().trim().min(1).max(4000).optional(),
+    thinkingPrefillContent: z.string().trim().min(1).max(4000).optional(),
   }),
 });
 

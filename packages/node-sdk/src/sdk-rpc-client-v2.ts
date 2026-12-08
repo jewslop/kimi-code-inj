@@ -2552,6 +2552,7 @@ export class SDKRpcClientV2 extends SDKRpcClientBase {
         input: input.input,
         promptId: input.promptId,
         thinkingPrefill: input.thinkingPrefill,
+        thinkingPrefillContent: input.thinkingPrefillContent,
       });
     });
   }
@@ -2571,6 +2572,7 @@ export class SDKRpcClientV2 extends SDKRpcClientBase {
         steerIfActive: input.steerIfActive,
         promptId: input.promptId,
         thinkingPrefill: input.thinkingPrefill,
+        thinkingPrefillContent: input.thinkingPrefillContent,
       });
       return promptSubmissionResult(result);
     });
@@ -2589,6 +2591,7 @@ export class SDKRpcClientV2 extends SDKRpcClientBase {
         input: input.input,
         promptId: input.promptId,
         thinkingPrefill: input.thinkingPrefill,
+        thinkingPrefillContent: input.thinkingPrefillContent,
       });
       return promptSubmissionResult(result);
     });

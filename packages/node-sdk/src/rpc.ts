@@ -111,6 +111,7 @@ export interface SessionPromptRpcInput {
   readonly input: PromptInput;
   readonly promptId?: string;
   readonly thinkingPrefill?: string;
+  readonly thinkingPrefillContent?: string;
 }
 
 export interface SessionPromptWithSkillsRpcInput extends SessionPromptRpcInput {

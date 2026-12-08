@@ -519,6 +519,7 @@ export async function runPromptSubmission(
             attachments: promptAttachments,
             steerIfActive: directSteer || undefined,
             thinkingPrefill: body.thinking_prefill,
+            thinkingPrefillContent: body.thinking_prefill_content,
           });
         } catch (error) {
           settlement.dispose();
@@ -553,6 +554,9 @@ export async function runPromptSubmission(
           promptId: promptId,
           origin: { kind: 'user', attachments: promptAttachments, clientMetadata } as PromptOrigin,
           ...(body.thinking_prefill === undefined ? {} : { thinkingPrefill: body.thinking_prefill }),
+          ...(body.thinking_prefill_content === undefined
+            ? {}
+            : { thinkingPrefillContent: body.thinking_prefill_content }),
         },
       };
       const { id } = directSteer && status.state === 'running'

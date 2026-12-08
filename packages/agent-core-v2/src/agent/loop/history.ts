@@ -43,6 +43,7 @@ function historyEntryFromContextWithOptions(
         ...base,
         promptId: entry.id,
         thinkingPrefill: entry.thinkingPrefill,
+        thinkingPrefillContent: entry.thinkingPrefillContent,
       });
       return {
         role: 'user',
@@ -107,6 +108,7 @@ export function contextFromHistoryEntry(
     readonly note?: string;
     readonly durationMs?: number;
     readonly thinkingPrefill?: string;
+    readonly thinkingPrefillContent?: string;
   } | undefined;
   const legacy = entry as ContextMessage;
   const displays = toolCallDisplays !== undefined && Object.keys(toolCallDisplays).length > 0
@@ -138,6 +140,7 @@ export function contextFromHistoryEntry(
       note,
       durationMs: attributes?.durationMs ?? legacy.durationMs,
       thinkingPrefill: attributes?.thinkingPrefill ?? legacy.thinkingPrefill,
+      thinkingPrefillContent: attributes?.thinkingPrefillContent ?? legacy.thinkingPrefillContent,
       toolCallDisplays: displays,
     }).filter(([, value]) => value !== undefined),
   ) as ContextMessage;

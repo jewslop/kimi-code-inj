@@ -29,13 +29,16 @@ function request(overrides: Partial<LlmRequest> = {}): LlmRequest {
   } as LlmRequest;
 }
 
-function withPrefill(prefill: string | undefined): LlmRequest {
+function withPrefill(prefill: string | undefined, content?: string): LlmRequest {
   const base = request();
   const [message] = base.content.messages;
   return {
     ...base,
     content: {
-      messages: [{ ...message!, attributes: { ...message!.attributes, thinkingPrefill: prefill } }],
+      messages: [{
+        ...message!,
+        attributes: { ...message!.attributes, thinkingPrefill: prefill, thinkingPrefillContent: content },
+      }],
     },
   } as LlmRequest;
 }
@@ -173,9 +176,35 @@ describe('withThinkingPrefill', () => {
     });
   });
 
-  it('returns the request untouched without a prefix', () => {
-    const base = request();
+  it('returns the request untouched without a prefix', () => {    const base = request();
     expect(withThinkingPrefill(base, KIMI)).toBe(base);
+  });
+
+  it('carries the content seed on the first step', () => {
+    const patched = withThinkingPrefill(withPrefill('step one.', 'Doing it.'), KIMI);
+    expect(patched.protocol.options).toEqual({
+      reasoningKey: 'reasoning_content',
+      thinkingPrefill: 'step one.',
+      thinkingPrefillContent: 'Doing it.',
+    });
+  });
+
+  it('drops the seed once the turn is past its first step', () => {
+    const base = withPrefill('step one.', 'Doing it.');
+    const assistant = {
+      role: 'assistant' as const,
+      content: [],
+      toolCalls: [{ type: 'function' as const, id: 'call-read', name: 'Read', arguments: '{}' }],
+    };
+    const result = { role: 'tool' as const, content: [], toolCallId: 'call-read' };
+    const patched = withThinkingPrefill(
+      { ...base, content: { messages: [...base.content.messages, assistant, result] } },
+      KIMI,
+    );
+    expect(patched.protocol.options).toEqual({
+      reasoningKey: 'reasoning_content',
+      thinkingPrefill: 'step one.',
+    });
   });
 
   it('leaves the ordinary tools view untouched', () => {

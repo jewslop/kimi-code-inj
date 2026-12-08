@@ -45,7 +45,13 @@ export function assertThinkingPrefillSupported(support: ThinkingPrefillSupport):
   if (error !== undefined) throw new Error2(ErrorCodes.REQUEST_INVALID, error);
 }
 
-export function trailingThinkingPrefill(request: LlmRequest): string | undefined {
+export interface TrailingPrefill {
+  readonly prefill: string;
+  readonly content: string | undefined;
+  readonly firstStep: boolean;
+}
+
+export function trailingPrefill(request: LlmRequest): TrailingPrefill | undefined {
   if (request.attributes?.kind !== 'loop') return undefined;
   const { messages } = request.content;
   let sawToolResult = false;
@@ -67,23 +73,37 @@ export function trailingThinkingPrefill(request: LlmRequest): string | undefined
     if (message.attributes?.origin?.kind === 'injection') continue;
     if (continuesOrdinaryToolCalls === false) return undefined;
     const prefill = message.attributes?.thinkingPrefill?.trim();
-    return prefill === undefined || prefill === '' ? undefined : prefill;
+    if (prefill === undefined || prefill === '') return undefined;
+    return {
+      prefill,
+      content: message.attributes?.thinkingPrefillContent?.trim(),
+      firstStep: !messages.slice(index + 1).some((later) => later.role === 'assistant'),
+    };
   }
   return undefined;
+}
+
+export function trailingThinkingPrefill(request: LlmRequest): string | undefined {
+  return trailingPrefill(request)?.prefill;
 }
 
 export function withThinkingPrefill(
   request: LlmRequest,
   support: ThinkingPrefillSupport,
 ): LlmRequest {
-  const prefill = trailingThinkingPrefill(request);
-  if (prefill === undefined) return request;
+  const trailing = trailingPrefill(request);
+  if (trailing === undefined) return request;
   assertThinkingPrefillSupported(support);
+  const content = trailing.firstStep ? trailing.content : undefined;
   return {
     ...request,
     protocol: {
       ...request.protocol,
-      options: { ...(request.protocol.options as Record<string, unknown>), thinkingPrefill: prefill },
+      options: {
+        ...(request.protocol.options as Record<string, unknown>),
+        thinkingPrefill: trailing.prefill,
+        ...(content === undefined || content === '' ? {} : { thinkingPrefillContent: content }),
+      },
     },
   };
 }

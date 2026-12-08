@@ -185,7 +185,7 @@ export class Session {
 
   async prompt(
     input: string | PromptInput,
-    options?: { promptId?: string; thinkingPrefill?: string },
+    options?: { promptId?: string; thinkingPrefill?: string; thinkingPrefillContent?: string },
   ): Promise<void> {
     this.ensureOpen();
     if (options?.promptId !== undefined && options.promptId.length === 0) {
@@ -196,6 +196,7 @@ export class Session {
       input: normalizePromptInput(input),
       promptId: options?.promptId,
       thinkingPrefill: options?.thinkingPrefill,
+      thinkingPrefillContent: options?.thinkingPrefillContent,
     });
   }
 
@@ -206,6 +207,7 @@ export class Session {
       readonly steerIfActive?: boolean;
       readonly promptId?: string;
       readonly thinkingPrefill?: string;
+      readonly thinkingPrefillContent?: string;
     },
   ): Promise<PromptSubmissionResult> {
     this.ensureOpen();
@@ -219,6 +221,7 @@ export class Session {
       steerIfActive: options?.steerIfActive,
       promptId: options?.promptId,
       thinkingPrefill: options?.thinkingPrefill,
+      thinkingPrefillContent: options?.thinkingPrefillContent,
     });
   }
 
@@ -245,7 +248,7 @@ export class Session {
 
   async steer(
     input: string | PromptInput,
-    options?: { promptId?: string; thinkingPrefill?: string },
+    options?: { promptId?: string; thinkingPrefill?: string; thinkingPrefillContent?: string },
   ): Promise<PromptSubmissionResult> {
     this.ensureOpen();
     if (options?.promptId !== undefined && options.promptId.length === 0) {
@@ -256,6 +259,7 @@ export class Session {
       input: normalizePromptInput(input),
       promptId: options?.promptId,
       thinkingPrefill: options?.thinkingPrefill,
+      thinkingPrefillContent: options?.thinkingPrefillContent,
     });
   }
 

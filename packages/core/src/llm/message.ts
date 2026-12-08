@@ -186,6 +186,7 @@ export type SystemMessageAttributes = MessageAttributes;
 
 export interface UserMessageAttributes extends MessageAttributes {
   thinkingPrefill?: string;
+  thinkingPrefillContent?: string;
   promptId?: string;
   origin?: PromptOrigin;
   createdAt?: string;

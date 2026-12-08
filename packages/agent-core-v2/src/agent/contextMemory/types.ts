@@ -139,6 +139,7 @@ export type ContextMessage = Message & {
   readonly llmTiming?: ContextMessageTiming;
   readonly durationMs?: number;
   readonly thinkingPrefill?: string;
+  readonly thinkingPrefillContent?: string;
 };
 
 export interface UserMessageRecord {
