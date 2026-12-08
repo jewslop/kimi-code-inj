@@ -3,6 +3,29 @@ import { DEFAULT_INJ_CONFIG, type InjConfig } from '#/tui/config';
 export const DEFAULT_THINKING_PREFILL =
   'I should follow the user command. Now consider what to do. Should plan.';
 
+export interface InjPreflightState {
+  readonly model: string;
+  readonly thinkingEffort: string;
+  readonly availableModels: Record<string, { readonly provider?: string; readonly protocol?: string } | undefined>;
+  readonly availableProviders: Record<string, { readonly type?: string } | undefined>;
+}
+
+export function injPreflightError(state: InjPreflightState): string | undefined {
+  const model = state.availableModels[state.model];
+  const providerType = model?.provider === undefined ? undefined : state.availableProviders[model.provider]?.type;
+  const protocol = model?.protocol ?? providerType;
+  if (providerType !== 'kimi') {
+    return `/inj needs a Kimi model; the current provider is ${providerType ?? 'unknown'}.`;
+  }
+  if (protocol !== 'openai') {
+    return `/inj needs the Kimi OpenAI chat protocol; the model uses ${protocol ?? 'an unknown protocol'}.`;
+  }
+  if (state.thinkingEffort === 'off') {
+    return '/inj needs thinking turned on; enable it with /thinking first.';
+  }
+  return undefined;
+}
+
 export function resolveThinkingPrefill(config: InjConfig = DEFAULT_INJ_CONFIG): string {
   const custom = (config.customText ?? '').trim();
   return config.mode === 'custom' && custom.length > 0 ? custom : DEFAULT_THINKING_PREFILL;

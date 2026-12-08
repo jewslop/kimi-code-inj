@@ -22,7 +22,12 @@ function makeHost(inj: { mode?: 'default' | 'custom'; customText?: string } = {}
         upgrade: { autoInstall: true },
         transcript: { toolCallDensity: 'compact', thinking: 'grouped' },
         inj,
+        model: 'kimi-code/k3.1-pro',
+        thinkingEffort: 'high',
+        availableModels: { 'kimi-code/k3.1-pro': { provider: 'kimi-code', protocol: 'openai' } },
+        availableProviders: { 'kimi-code': { type: 'kimi' } },
       },
+      editor: { setText: vi.fn() },
       theme: currentTheme,
       ui: { requestRender: vi.fn() },
       transcriptContainer: { addChild: vi.fn(), setPresentationOptions: vi.fn() },
@@ -79,6 +84,41 @@ describe('/inj', () => {
 
     expect(host.sendNormalUserInput).not.toHaveBeenCalled();
     expect(host.showNotice).toHaveBeenCalledWith('Usage: /inj <text>', expect.stringContaining(DEFAULT_THINKING_PREFILL));
+  });
+
+  it('refuses before sending on a non-Kimi provider and hands the text back', () => {
+    const host = makeHost();
+    Object.assign(host.state.appState, { availableProviders: { openrouter: { type: 'openai' } } });
+
+    handleInjCommand(host, 'list the tests');
+
+    expect(host.sendNormalUserInput).not.toHaveBeenCalled();
+    expect(host.showError).toHaveBeenCalledWith(expect.stringContaining('needs a Kimi model'));
+    expect(host.state.editor.setText).toHaveBeenCalledWith('list the tests');
+  });
+
+  it('refuses before sending when thinking is off', () => {
+    const host = makeHost();
+    Object.assign(host.state.appState, { thinkingEffort: 'off' });
+
+    handleInjCommand(host, 'list the tests');
+
+    expect(host.sendNormalUserInput).not.toHaveBeenCalled();
+    expect(host.showError).toHaveBeenCalledWith(expect.stringContaining('thinking turned on'));
+    expect(host.state.editor.setText).toHaveBeenCalledWith('list the tests');
+  });
+
+  it('refuses before sending on a non-OpenAI protocol', () => {
+    const host = makeHost();
+    host.state.appState.availableModels['kimi-code/k3.1-pro'] = {
+      provider: 'kimi-code',
+      protocol: 'anthropic',
+    } as never;
+
+    handleInjCommand(host, 'list the tests');
+
+    expect(host.sendNormalUserInput).not.toHaveBeenCalled();
+    expect(host.showError).toHaveBeenCalledWith(expect.stringContaining('OpenAI chat protocol'));
   });
 });
 

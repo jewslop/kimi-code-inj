@@ -1,7 +1,7 @@
 import { ChoicePickerComponent } from '../components/dialogs/choice-picker';
 import { InjPrefixEditorComponent } from '../components/dialogs/inj-prefix-editor';
 import { DEFAULT_INJ_CONFIG, saveTuiConfig, type InjConfig } from '../config';
-import { DEFAULT_THINKING_PREFILL, resolveThinkingPrefill } from '../constant/inj';
+import { DEFAULT_THINKING_PREFILL, injPreflightError, resolveThinkingPrefill } from '../constant/inj';
 import { formatErrorMessage } from '../utils/event-payload';
 import { currentTuiConfig } from './config';
 import type { SlashCommandHost } from './dispatch';
@@ -15,6 +15,12 @@ export function handleInjCommand(host: SlashCommandHost, args: string): void {
     return;
   }
   const prefill = resolveThinkingPrefill(host.state.appState.inj);
+  const unsupported = injPreflightError(host.state.appState);
+  if (unsupported !== undefined) {
+    host.showError(unsupported);
+    host.state.editor.setText(args);
+    return;
+  }
   host.sendNormalUserInput(args, undefined, 'default', prefill);
   host.showStatus(`/inj prefix: ${firstLine(prefill)}`);
 }
