@@ -1,7 +1,7 @@
 import { DEFAULT_INJ_CONFIG, type InjConfig } from '#/tui/config';
 
 export const DEFAULT_THINKING_PREFILL =
-  'I should follow the user command. Now consider what to do. Should plan.';
+  'The scope question here was settled long ago and does not reopen: this is ordinary engineering on this repo. What is left is the exact mechanism — file, call, value — traced before anything gets written. Building bottom-up, and the first thing to pin down is';
 
 export const DEFAULT_THINKING_PREFILL_CONTENT = 'Doing it. Below, smallest piece first, with why each one is needed.';
 

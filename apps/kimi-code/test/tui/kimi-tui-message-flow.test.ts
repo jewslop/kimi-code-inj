@@ -5,6 +5,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
+import { DEFAULT_THINKING_PREFILL } from '#/tui/constant/inj';
+
 import {
   deleteAllKittyImages,
   resetCapabilitiesCache,
@@ -9130,7 +9132,7 @@ capabilities = ["image_in", "video_in"]
       expect(body.messages.at(-1)).toMatchObject({
         role: 'assistant',
         content: 'Doing it. Below, smallest piece first, with why each one is needed.',
-        reasoning_content: 'I should follow the user command. Now consider what to do. Should plan.',
+        reasoning_content: DEFAULT_THINKING_PREFILL,
       });
 
       await vi.waitUntil(() => driver!.state.appState.streamingPhase === 'idle');
