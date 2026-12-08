@@ -13,11 +13,11 @@ export interface InjPreflightState {
 export function injPreflightError(state: InjPreflightState): string | undefined {
   const model = state.availableModels[state.model];
   const providerType = model?.provider === undefined ? undefined : state.availableProviders[model.provider]?.type;
-  const protocol = model?.protocol ?? providerType;
-  if (providerType !== 'kimi') {
-    return `/inj needs a Kimi model; the current provider is ${providerType ?? 'unknown'}.`;
+  const protocol = model?.protocol ?? (providerType === 'kimi' ? 'openai' : providerType);
+  if (providerType !== undefined && providerType !== 'kimi') {
+    return `/inj needs a Kimi model; the current provider is ${providerType}.`;
   }
-  if (protocol !== 'openai') {
+  if (providerType !== undefined && protocol !== 'openai') {
     return `/inj needs the Kimi OpenAI chat protocol; the model uses ${protocol ?? 'an unknown protocol'}.`;
   }
   if (state.thinkingEffort === 'off') {

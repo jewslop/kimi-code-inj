@@ -89,6 +89,7 @@ describe('/inj', () => {
   it('refuses before sending on a non-Kimi provider and hands the text back', () => {
     const host = makeHost();
     Object.assign(host.state.appState, { availableProviders: { openrouter: { type: 'openai' } } });
+    host.state.appState.availableModels['kimi-code/k3.1-pro'] = { provider: 'openrouter' } as never;
 
     handleInjCommand(host, 'list the tests');
 
@@ -119,6 +120,17 @@ describe('/inj', () => {
 
     expect(host.sendNormalUserInput).not.toHaveBeenCalled();
     expect(host.showError).toHaveBeenCalledWith(expect.stringContaining('OpenAI chat protocol'));
+  });
+
+  it('lets the send through when the provider type is unknown', () => {
+    const host = makeHost();
+    host.state.appState.availableModels = {};
+    host.state.appState.availableProviders = {};
+
+    handleInjCommand(host, 'list the tests');
+
+    expect(host.sendNormalUserInput).toHaveBeenCalled();
+    expect(host.showError).not.toHaveBeenCalled();
   });
 });
 
