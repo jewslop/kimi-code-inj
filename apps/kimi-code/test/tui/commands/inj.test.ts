@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { thinkingPrefillSupportError } from '@moonshot-ai/agent-core-v2/agent/loop/thinkingPrefillSupport';
 import type { SlashCommandHost } from '#/tui/commands/dispatch';
 import { handleInjCommand, handleInjSetupCommand } from '#/tui/commands/inj';
 import {
@@ -138,6 +139,39 @@ describe('/inj', () => {
 
     expect(host.sendNormalUserInput).toHaveBeenCalled();
     expect(host.showError).not.toHaveBeenCalled();
+  });
+
+  it('quotes the engine rule verbatim for a refused provider', () => {
+    const host = makeHost();
+    Object.assign(host.state.appState, { availableProviders: { openrouter: { type: 'openai' } } });
+    host.state.appState.availableModels['kimi-code/k3.1-pro'] = { provider: 'openrouter' } as never;
+
+    handleInjCommand(host, 'list the tests');
+
+    expect(host.showError).toHaveBeenCalledWith(
+      thinkingPrefillSupportError({ providerType: 'openai', protocol: undefined, thinking: 'high' }),
+    );
+  });
+
+  it('still refuses a known foreign protocol while the provider type is unknown', () => {
+    const host = makeHost();
+    host.state.appState.availableModels['kimi-code/k3.1-pro'] = { protocol: 'anthropic' } as never;
+
+    handleInjCommand(host, 'list the tests');
+
+    expect(host.sendNormalUserInput).not.toHaveBeenCalled();
+    expect(host.showError).toHaveBeenCalledWith(expect.stringContaining('OpenAI chat protocol'));
+  });
+
+  it('still refuses thinking off while the provider type is unknown', () => {
+    const host = makeHost();
+    Object.assign(host.state.appState, { thinkingEffort: 'off' });
+    host.state.appState.availableModels = {};
+
+    handleInjCommand(host, 'list the tests');
+
+    expect(host.sendNormalUserInput).not.toHaveBeenCalled();
+    expect(host.showError).toHaveBeenCalledWith(expect.stringContaining('thinking turned on'));
   });
 });
 
