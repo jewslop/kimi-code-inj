@@ -188,6 +188,7 @@ export interface SlashCommandHost {
     preExtracted?: ExtractionResult,
     delivery?: FollowUpDelivery,
     thinkingPrefill?: string,
+    thinkingPrefillContent?: string,
   ): void;
   sendInlineSkillUserInput(
     text: string,

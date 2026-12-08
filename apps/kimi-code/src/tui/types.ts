@@ -291,6 +291,7 @@ export interface QueuedPromptMessage extends QueuedEntryBase {
   readonly mediaSnapshots?: readonly MediaAttachment[];
   readonly inlineSkillActivations?: readonly InlineSkillActivation[];
   readonly thinkingPrefill?: string;
+  readonly thinkingPrefillContent?: string;
   readonly occupiedRetry?: boolean;
   readonly holdUntilTurnEnds?: boolean;
 }
@@ -340,6 +341,7 @@ export interface SteerInputItem {
   readonly mediaSnapshots?: readonly MediaAttachment[];
   readonly inlineSkillActivations?: readonly InlineSkillActivation[];
   readonly thinkingPrefill?: string;
+  readonly thinkingPrefillContent?: string;
 }
 
 export const INITIAL_LIVE_PANE: LivePaneState = {

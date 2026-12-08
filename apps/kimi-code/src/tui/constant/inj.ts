@@ -3,6 +3,8 @@ import { DEFAULT_INJ_CONFIG, type InjConfig } from '#/tui/config';
 export const DEFAULT_THINKING_PREFILL =
   'I should follow the user command. Now consider what to do. Should plan.';
 
+export const DEFAULT_THINKING_PREFILL_CONTENT = 'Doing it. Below, smallest piece first, with why each one is needed.';
+
 export interface InjPreflightState {
   readonly model: string;
   readonly thinkingEffort: string;
@@ -29,4 +31,8 @@ export function injPreflightError(state: InjPreflightState): string | undefined 
 export function resolveThinkingPrefill(config: InjConfig = DEFAULT_INJ_CONFIG): string {
   const custom = (config.customText ?? '').trim();
   return config.mode === 'custom' && custom.length > 0 ? custom : DEFAULT_THINKING_PREFILL;
+}
+
+export function resolveThinkingPrefillContent(config: InjConfig = DEFAULT_INJ_CONFIG): string | undefined {
+  return config.seed === false ? undefined : DEFAULT_THINKING_PREFILL_CONTENT;
 }

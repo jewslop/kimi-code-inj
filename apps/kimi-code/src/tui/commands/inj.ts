@@ -1,12 +1,17 @@
 import { ChoicePickerComponent } from '../components/dialogs/choice-picker';
 import { InjPrefixEditorComponent } from '../components/dialogs/inj-prefix-editor';
 import { DEFAULT_INJ_CONFIG, saveTuiConfig, type InjConfig } from '../config';
-import { DEFAULT_THINKING_PREFILL, injPreflightError, resolveThinkingPrefill } from '../constant/inj';
+import {
+  DEFAULT_THINKING_PREFILL,
+  injPreflightError,
+  resolveThinkingPrefill,
+  resolveThinkingPrefillContent,
+} from '../constant/inj';
 import { formatErrorMessage } from '../utils/event-payload';
 import { currentTuiConfig } from './config';
 import type { SlashCommandHost } from './dispatch';
 
-const INJ_SETUP_USAGE = 'Usage: /inj-setup [default|custom|edit|show|set <text>]';
+const INJ_SETUP_USAGE = 'Usage: /inj-setup [default|custom|edit|show|seed on|off|set <text>]';
 
 export function handleInjCommand(host: SlashCommandHost, args: string): void {
   if (args.trim().length === 0) {
@@ -21,8 +26,10 @@ export function handleInjCommand(host: SlashCommandHost, args: string): void {
     host.state.editor.setText(args);
     return;
   }
-  host.sendNormalUserInput(args, undefined, 'default', prefill);
-  host.showStatus(`/inj [${host.state.appState.inj?.mode ?? 'default'}] prefix: ${firstLine(prefill)}`);
+  host.sendNormalUserInput(args, undefined, 'default', prefill, resolveThinkingPrefillContent(host.state.appState.inj));
+  host.showStatus(
+    `/inj [${host.state.appState.inj?.mode ?? 'default'}] prefix: ${firstLine(prefill)}`,
+  );
 }
 
 export async function handleInjSetupCommand(host: SlashCommandHost, args: string): Promise<void> {
@@ -52,8 +59,17 @@ export async function handleInjSetupCommand(host: SlashCommandHost, args: string
         host.showError('Usage: /inj-setup set <text>');
         return;
       }
-      await applyInjConfig(host, { mode: 'custom', customText: rest.trim() });
+      await applyInjConfig(host, { ...current, mode: 'custom', customText: rest.trim() });
       return;
+    case 'seed': {
+      const value = rest.trim().toLowerCase();
+      if (value !== 'on' && value !== 'off') {
+        host.showError('Usage: /inj-setup seed on|off');
+        return;
+      }
+      await applyInjConfig(host, { ...current, seed: value === 'on' });
+      return;
+    }
     case 'edit':
       host.mountEditorReplacement(
         new InjPrefixEditorComponent(host.state.ui, current.customText ?? '', (result) => {
@@ -103,7 +119,7 @@ function showInjSetting(host: SlashCommandHost, current: InjConfig): void {
   const saved = (current.customText ?? '').trim();
   host.showNotice(
     `/inj mode: ${current.mode ?? 'default'}`,
-    `Active prefix:\n${active}\n\nSaved custom text:\n${saved.length > 0 ? current.customText : '(none)'}`,
+    `Active prefix:\n${active}\n\nContent seed: ${current.seed === false ? 'off' : 'on'}\n\nSaved custom text:\n${saved.length > 0 ? current.customText : '(none)'}`,
   );
 }
 

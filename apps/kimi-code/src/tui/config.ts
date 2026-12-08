@@ -272,6 +272,7 @@ export const TuiConfigFileSchema = z.object({
       mode: z.unknown().optional(),
       custom_text: z.string().optional(),
       customText: z.string().optional(),
+      seed: z.unknown().optional(),
     })
     .optional(),
 });
@@ -280,6 +281,7 @@ export const InjModeSchema = z.enum(['default', 'custom']);
 export const InjConfigSchema = z.object({
   mode: InjModeSchema.optional(),
   customText: z.string().optional(),
+  seed: z.boolean().optional(),
 });
 
 export const TuiConfigSchema = z.object({
@@ -320,6 +322,7 @@ export const DEFAULT_UPGRADE_PREFERENCES: UpgradePreferences = {
 export const DEFAULT_INJ_CONFIG: InjConfig = {
   mode: 'default',
   customText: '',
+  seed: true,
 };
 
 export const DEFAULT_TUI_CONFIG: TuiConfig = TuiConfigSchema.parse({
@@ -552,6 +555,7 @@ export function normalizeTuiConfig(
         : {
             mode: injMode ?? DEFAULT_INJ_CONFIG.mode,
             customText: config.inj.custom_text ?? config.inj.customText ?? DEFAULT_INJ_CONFIG.customText,
+            seed: config.inj.seed === undefined ? DEFAULT_INJ_CONFIG.seed : config.inj.seed === true || config.inj.seed === 'true',
           },
   });
 }
@@ -598,15 +602,19 @@ export function renderTuiConfig(config: TuiConfig): string {
       : `[transcript]\n${densityLine}\n${thinkingLine}\n`;
   const inj = config.inj ?? DEFAULT_INJ_CONFIG;
   const injMode = inj.mode ?? DEFAULT_INJ_CONFIG.mode ?? 'default';
-  const injText = inj.customText ?? DEFAULT_INJ_CONFIG.customText;
+  const injText = inj.customText ?? DEFAULT_INJ_CONFIG.customText ?? '';
+  const injSeed = inj.seed !== false;
   const injSection =
-    injMode === DEFAULT_INJ_CONFIG.mode && injText === DEFAULT_INJ_CONFIG.customText
+    injMode === DEFAULT_INJ_CONFIG.mode &&
+    injText === DEFAULT_INJ_CONFIG.customText &&
+    injSeed === DEFAULT_INJ_CONFIG.seed
       ? `# [inj]
 # Reasoning prefix for /inj messages; "custom_text" is used when mode is "custom".
 # ${injModeLine('default')}
 # custom_text = ""
+# ${injSeedLine(DEFAULT_INJ_CONFIG.seed)}
 `
-      : `[inj]\n${injModeLine(injMode)}\ncustom_text = "${escapeTomlBasicString(injText)}"\n`;
+      : `[inj]\n${injModeLine(injMode)}\ncustom_text = "${escapeTomlBasicString(injText)}"\n${injSeedLine(injSeed)}\n`;
   const statusSection =
     statusLines.length > 0
       ? `[status_line]\n${statusLines.join('\n')}\n`
@@ -647,8 +655,12 @@ ${injSection}
 ${statusSection}`;
 }
 
-function injModeLine(mode: string): string {
-  return `mode = "${mode}" # "default" | "custom"`;
+function injSeedLine(seed: boolean | undefined): string {
+  return `seed = ${seed ?? true} # true | false`;
+}
+
+function injModeLine(mode: string | undefined): string {
+  return `mode = "${mode ?? 'default'}" # "default" | "custom"`;
 }
 
 function formatInvalidTomlValue(value: unknown): string {

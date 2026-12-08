@@ -9129,7 +9129,7 @@ capabilities = ["image_in", "video_in"]
       expect(promptAt).toBeGreaterThan(0);
       expect(body.messages.at(-1)).toMatchObject({
         role: 'assistant',
-        content: '',
+        content: 'Doing it. Below, smallest piece first, with why each one is needed.',
         reasoning_content: 'I should follow the user command. Now consider what to do. Should plan.',
       });
 

@@ -163,10 +163,12 @@ custom_text = "I have already read this repo: editing now —"
     expect(config.inj).toEqual({
       mode: 'custom',
       customText: 'I have already read this repo: editing now —',
+      seed: true,
     });
     expect(parseTuiConfig(renderTuiConfig(config)).inj).toEqual({
       mode: 'custom',
       customText: 'I have already read this repo: editing now —',
+      seed: true,
     });
   });
 
@@ -177,7 +179,7 @@ mode = "bogus"
 custom_text = "kept"
 `);
 
-    expect(config.inj).toEqual({ mode: 'default', customText: 'kept' });
+    expect(config.inj).toEqual({ mode: 'default', customText: 'kept', seed: true });
   });
 
   it('accepts the camelCase customText spelling from older hand edits', () => {
@@ -187,7 +189,13 @@ mode = "custom"
 customText = "alias"
 `);
 
-    expect(config.inj).toEqual({ mode: 'custom', customText: 'alias' });
+    expect(config.inj).toEqual({ mode: 'custom', customText: 'alias', seed: true });
+  });
+
+  it('round-trips a disabled content seed', () => {
+    const rendered = renderTuiConfig({ ...DEFAULT_TUI_CONFIG, inj: { mode: 'default', seed: false } });
+    expect(rendered).toContain('seed = false');
+    expect(parseTuiConfig(rendered).inj?.seed).toBe(false);
   });
 
   it('keeps wheel_scroll_lines commented at auto when creating the default config', async () => {

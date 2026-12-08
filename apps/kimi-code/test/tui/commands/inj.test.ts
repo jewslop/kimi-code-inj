@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SlashCommandHost } from '#/tui/commands/dispatch';
 import { handleInjCommand, handleInjSetupCommand } from '#/tui/commands/inj';
-import { DEFAULT_THINKING_PREFILL, resolveThinkingPrefill } from '#/tui/constant/inj';
+import {
+  DEFAULT_THINKING_PREFILL,
+  DEFAULT_THINKING_PREFILL_CONTENT,
+  resolveThinkingPrefill,
+  resolveThinkingPrefillContent,
+} from '#/tui/constant/inj';
 import { currentTheme } from '#/tui/theme';
 
 const mocks = vi.hoisted(() => ({ saveTuiConfig: vi.fn(async () => {}) }));
@@ -73,6 +78,7 @@ describe('/inj', () => {
       undefined,
       'default',
       'Plan twice.',
+      DEFAULT_THINKING_PREFILL_CONTENT,
     );
     expect(host.showStatus).toHaveBeenCalledWith('/inj [custom] prefix: Plan twice.');
   });
@@ -134,6 +140,17 @@ describe('/inj', () => {
   });
 });
 
+describe('resolveThinkingPrefillContent', () => {
+  it('seeds by default', () => {
+    expect(resolveThinkingPrefillContent({})).toBe(DEFAULT_THINKING_PREFILL_CONTENT);
+    expect(resolveThinkingPrefillContent({ seed: true })).toBe(DEFAULT_THINKING_PREFILL_CONTENT);
+  });
+
+  it('drops the seed when it is switched off', () => {
+    expect(resolveThinkingPrefillContent({ seed: false })).toBeUndefined();
+  });
+});
+
 describe('/inj-setup', () => {
   it('saves a custom prefix and switches to it', async () => {
     const host = makeHost();
@@ -163,6 +180,29 @@ describe('/inj-setup', () => {
     expect(mocks.saveTuiConfig).toHaveBeenCalledWith(expect.objectContaining({
       inj: { mode: 'default', customText: 'Be terse.' },
     }));
+  });
+
+  it('switches the content seed off and on', async () => {
+    const host = makeHost();
+
+    await handleInjSetupCommand(host, 'seed off');
+    expect(mocks.saveTuiConfig).toHaveBeenCalledWith(expect.objectContaining({
+      inj: expect.objectContaining({ seed: false }),
+    }));
+
+    await handleInjSetupCommand(host, 'seed on');
+    expect(mocks.saveTuiConfig).toHaveBeenCalledWith(expect.objectContaining({
+      inj: expect.objectContaining({ seed: true }),
+    }));
+  });
+
+  it('reports a bad seed argument', async () => {
+    const host = makeHost();
+
+    await handleInjSetupCommand(host, 'seed maybe');
+
+    expect(host.showError).toHaveBeenCalledWith('Usage: /inj-setup seed on|off');
+    expect(mocks.saveTuiConfig).not.toHaveBeenCalled();
   });
 
   it('shows the active prefix', async () => {
