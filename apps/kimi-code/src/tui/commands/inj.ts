@@ -28,7 +28,7 @@ export function handleInjCommand(host: SlashCommandHost, args: string): void {
     host.state.editor.setText(args);
     return;
   }
-  host.sendNormalUserInput(args, undefined, 'default', injection.prefill, injection.content);
+  host.sendNormalUserInput(args, undefined, 'default', injection.prefill, injection.content, injection.source);
   host.showStatus(`/inj [${injection.source}] prefix: ${firstLine(injection.prefill)}`);
 }
 

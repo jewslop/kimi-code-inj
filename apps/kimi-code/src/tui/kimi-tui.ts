@@ -406,6 +406,7 @@ function createInitialAppState(input: KimiTUIStartupInput): AppState {
 interface SendMessageOptions {
   readonly thinkingPrefill?: string;
   readonly thinkingPrefillContent?: string;
+  readonly thinkingPrefillSource?: string;
   readonly parts?: readonly PromptPart[];
   readonly imageAttachmentIds?: readonly number[];
   readonly videoAttachmentIds?: readonly number[];
@@ -1826,6 +1827,7 @@ export class KimiTUI {
     delivery: FollowUpDelivery = 'default',
     thinkingPrefill?: string,
     thinkingPrefillContent?: string,
+    thinkingPrefillSource?: string,
   ): Promise<void> {
     if (hasUnavailableSessionModel(this)) return;
     if (this.btwPanelController.sendUserInput(text)) return;
@@ -1889,6 +1891,7 @@ export class KimiTUI {
         lease: stagingLease,
         thinkingPrefill,
         thinkingPrefillContent,
+        thinkingPrefillSource,
       }, delivery);
     } else {
       this.sendMessage(
@@ -1896,7 +1899,7 @@ export class KimiTUI {
         text,
         thinkingPrefill === undefined
           ? undefined
-          : { thinkingPrefill, thinkingPrefillContent },
+          : { thinkingPrefill, thinkingPrefillContent, thinkingPrefillSource },
         delivery,
       );
     }
@@ -2314,6 +2317,7 @@ export class KimiTUI {
       inlineSkillActivations: options?.inlineSkillActivations,
       thinkingPrefill: options?.thinkingPrefill,
       thinkingPrefillContent: options?.thinkingPrefillContent,
+      thinkingPrefillSource: options?.thinkingPrefillSource,
       holdUntilTurnEnds: options?.holdUntilTurnEnds,
     };
   }
@@ -2627,7 +2631,11 @@ export class KimiTUI {
               parts,
               options?.thinkingPrefill === undefined
                 ? undefined
-                : { thinkingPrefill: options.thinkingPrefill, thinkingPrefillContent: options.thinkingPrefillContent },
+                : {
+                    thinkingPrefill: options.thinkingPrefill,
+                    thinkingPrefillContent: options.thinkingPrefillContent,
+                    thinkingPrefillSource: options.thinkingPrefillSource,
+                  },
             )
             .then((result) => {
             this.applySteerSubmission([entry], result);
@@ -2670,6 +2678,7 @@ export class KimiTUI {
             promptId,
             thinkingPrefill: options?.thinkingPrefill,
             thinkingPrefillContent: options?.thinkingPrefillContent,
+            thinkingPrefillSource: options?.thinkingPrefillSource,
           }),
       ),
     );
@@ -5903,5 +5912,6 @@ function toSteerInputItem(message: QueuedPromptMessage): SteerInputItem {
     inlineSkillActivations: message.inlineSkillActivations,
     thinkingPrefill: message.thinkingPrefill,
     thinkingPrefillContent: message.thinkingPrefillContent,
+    thinkingPrefillSource: message.thinkingPrefillSource,
   };
 }

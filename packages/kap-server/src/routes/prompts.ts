@@ -520,6 +520,7 @@ export async function runPromptSubmission(
             steerIfActive: directSteer || undefined,
             thinkingPrefill: body.thinking_prefill,
             thinkingPrefillContent: body.thinking_prefill_content,
+            thinkingPrefillSource: body.thinking_prefill_source,
           });
         } catch (error) {
           settlement.dispose();
@@ -557,6 +558,9 @@ export async function runPromptSubmission(
           ...(body.thinking_prefill_content === undefined
             ? {}
             : { thinkingPrefillContent: body.thinking_prefill_content }),
+          ...(body.thinking_prefill_source === undefined
+            ? {}
+            : { thinkingPrefillSource: body.thinking_prefill_source }),
         },
       };
       const { id } = directSteer && status.state === 'running'

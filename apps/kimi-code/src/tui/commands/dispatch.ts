@@ -189,6 +189,7 @@ export interface SlashCommandHost {
     delivery?: FollowUpDelivery,
     thinkingPrefill?: string,
     thinkingPrefillContent?: string,
+    thinkingPrefillSource?: string,
   ): void;
   sendInlineSkillUserInput(
     text: string,

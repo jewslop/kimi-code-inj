@@ -185,7 +185,12 @@ export class Session {
 
   async prompt(
     input: string | PromptInput,
-    options?: { promptId?: string; thinkingPrefill?: string; thinkingPrefillContent?: string },
+    options?: {
+      promptId?: string;
+      thinkingPrefill?: string;
+      thinkingPrefillContent?: string;
+      thinkingPrefillSource?: string;
+    },
   ): Promise<void> {
     this.ensureOpen();
     if (options?.promptId !== undefined && options.promptId.length === 0) {
@@ -197,6 +202,7 @@ export class Session {
       promptId: options?.promptId,
       thinkingPrefill: options?.thinkingPrefill,
       thinkingPrefillContent: options?.thinkingPrefillContent,
+      thinkingPrefillSource: options?.thinkingPrefillSource,
     });
   }
 
@@ -208,6 +214,7 @@ export class Session {
       readonly promptId?: string;
       readonly thinkingPrefill?: string;
       readonly thinkingPrefillContent?: string;
+      readonly thinkingPrefillSource?: string;
     },
   ): Promise<PromptSubmissionResult> {
     this.ensureOpen();
@@ -222,6 +229,7 @@ export class Session {
       promptId: options?.promptId,
       thinkingPrefill: options?.thinkingPrefill,
       thinkingPrefillContent: options?.thinkingPrefillContent,
+      thinkingPrefillSource: options?.thinkingPrefillSource,
     });
   }
 
@@ -248,7 +256,12 @@ export class Session {
 
   async steer(
     input: string | PromptInput,
-    options?: { promptId?: string; thinkingPrefill?: string; thinkingPrefillContent?: string },
+    options?: {
+      promptId?: string;
+      thinkingPrefill?: string;
+      thinkingPrefillContent?: string;
+      thinkingPrefillSource?: string;
+    },
   ): Promise<PromptSubmissionResult> {
     this.ensureOpen();
     if (options?.promptId !== undefined && options.promptId.length === 0) {
@@ -260,6 +273,7 @@ export class Session {
       promptId: options?.promptId,
       thinkingPrefill: options?.thinkingPrefill,
       thinkingPrefillContent: options?.thinkingPrefillContent,
+      thinkingPrefillSource: options?.thinkingPrefillSource,
     });
   }
 

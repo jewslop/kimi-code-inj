@@ -2866,6 +2866,8 @@ POST /api/v1/sessions/{session_id}/prompts request.skills[]: shape abe2bf45
 POST /api/v1/sessions/{session_id}/prompts request.swarm_mode: boolean optional
 POST /api/v1/sessions/{session_id}/prompts request.thinking: string minLength=1 optional
 POST /api/v1/sessions/{session_id}/prompts request.thinking_prefill: string minLength=1 maxLength=4000 optional
+POST /api/v1/sessions/{session_id}/prompts request.thinking_prefill_content: string minLength=1 maxLength=4000 optional
+POST /api/v1/sessions/{session_id}/prompts request.thinking_prefill_source: string minLength=1 maxLength=64 optional
 POST /api/v1/sessions/{session_id}/prompts request: object
 POST /api/v1/sessions/{session_id}/prompts response 200: oneOf
 POST /api/v1/sessions/{session_id}/prompts response 200<code=0>.code: enum 0
@@ -3039,6 +3041,8 @@ POST /api/v1/sessions/{session_id}/steer request.skills[]: shape abe2bf45
 POST /api/v1/sessions/{session_id}/steer request.swarm_mode: boolean optional
 POST /api/v1/sessions/{session_id}/steer request.thinking: string minLength=1 optional
 POST /api/v1/sessions/{session_id}/steer request.thinking_prefill: string minLength=1 maxLength=4000 optional
+POST /api/v1/sessions/{session_id}/steer request.thinking_prefill_content: string minLength=1 maxLength=4000 optional
+POST /api/v1/sessions/{session_id}/steer request.thinking_prefill_source: string minLength=1 maxLength=64 optional
 POST /api/v1/sessions/{session_id}/steer request: object
 POST /api/v1/sessions/{session_id}/steer response 200: oneOf
 POST /api/v1/sessions/{session_id}/steer response 200<code=0>.code: enum 0

@@ -35,6 +35,7 @@ export const promptSubmissionSchema = z.object({
   skills: z.array(promptSkillActivationSchema).min(1).optional(),
   thinking_prefill: z.string().trim().min(1).max(4000).optional(),
   thinking_prefill_content: z.string().trim().min(1).max(4000).optional(),
+  thinking_prefill_source: z.string().trim().min(1).max(64).optional(),
 });
 export type PromptSubmission = z.infer<typeof promptSubmissionSchema>;
 

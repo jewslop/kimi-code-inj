@@ -140,6 +140,7 @@ export type ContextMessage = Message & {
   readonly durationMs?: number;
   readonly thinkingPrefill?: string;
   readonly thinkingPrefillContent?: string;
+  readonly thinkingPrefillSource?: string;
 };
 
 export interface UserMessageRecord {

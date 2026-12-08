@@ -49,6 +49,29 @@ test('keeps a thinking prefill on the request after an ordinary tool call', asyn
   }
 });
 
+test('keeps the prefix, its seed and its source on the recorded prompt', async ({ agent, model }) => {
+  vi.stubEnv('KIMI_CODE_EXPERIMENTAL_THINKING_PREFILL', '1');
+  agent.configure({ modelCapabilities: { thinking: true, tool_use: true } });
+  agent.get(IAgentLoopService).update({ thinkingLevel: 'high' });
+  model.script(say('Done.'));
+
+  await agent.rpc.prompt({
+    input: [{ type: 'text', text: 'Wire it.' }],
+    thinkingPrefill: 'Already read it —',
+    thinkingPrefillContent: 'Doing it.',
+    thinkingPrefillSource: 'default#2',
+  });
+  await agent.untilTurnEnd();
+
+  const recorded = agent.contextData().history.find((message) => message.role === 'user');
+
+  expect(recorded).toMatchObject({
+    thinkingPrefill: 'Already read it —',
+    thinkingPrefillContent: 'Doing it.',
+    thinkingPrefillSource: 'default#2',
+  });
+});
+
 test('holds the provider stream at a named point until the test releases it', async ({ agent, model }) => {
   model.script(held('after-first-chunk', say(['Hel', 'lo']), 1), say('Still here.'));
   await agent.rpc.prompt({ input: [{ type: 'text', text: 'Hi' }] });

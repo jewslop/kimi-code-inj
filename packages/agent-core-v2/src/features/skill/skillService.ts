@@ -215,6 +215,9 @@ export class AgentSkillService extends Disposable implements IAgentSkillService 
           ...(input.thinkingPrefillContent === undefined
             ? {}
             : { thinkingPrefillContent: input.thinkingPrefillContent }),
+          ...(input.thinkingPrefillSource === undefined
+            ? {}
+            : { thinkingPrefillSource: input.thinkingPrefillSource }),
           origin: {
             kind: 'user',
             skillActivations: prepared.map((activation) => activation.entry),

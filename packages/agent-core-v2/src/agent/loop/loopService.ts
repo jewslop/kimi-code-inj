@@ -1011,6 +1011,7 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     const thinkingPrefill = payload.thinkingPrefill?.trim();
     if (thinkingPrefill !== undefined && thinkingPrefill !== '') this.assertThinkingPrefill();
     const thinkingPrefillContent = payload.thinkingPrefillContent?.trim();
+    const thinkingPrefillSource = payload.thinkingPrefillSource?.trim();
     const admission = this.beginPromptAdmission(payload.promptId);
     let id: string;
     let wouldQueue: boolean;
@@ -1031,6 +1032,9 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
           ...(thinkingPrefillContent === undefined || thinkingPrefillContent === ''
             ? {}
             : { thinkingPrefillContent }),
+          ...(thinkingPrefillSource === undefined || thinkingPrefillSource === ''
+            ? {}
+            : { thinkingPrefillSource }),
         },
       }));
     } finally {

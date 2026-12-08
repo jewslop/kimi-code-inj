@@ -22,6 +22,7 @@ export interface PromptWithSkillsInput {
   readonly promptId?: string;
   readonly thinkingPrefill?: string;
   readonly thinkingPrefillContent?: string;
+  readonly thinkingPrefillSource?: string;
   readonly clientMetadata?: readonly Readonly<Record<string, unknown>>[];
   readonly skills: readonly PromptSkillActivation[];
   readonly attachments?: readonly PromptFileAttachment[];

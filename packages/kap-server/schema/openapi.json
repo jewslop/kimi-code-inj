@@ -5622,6 +5622,16 @@
             "maxLength": 4000,
             "minLength": 1,
             "type": "string"
+          },
+          "thinking_prefill_content": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "thinking_prefill_source": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
           }
         },
         "required": [

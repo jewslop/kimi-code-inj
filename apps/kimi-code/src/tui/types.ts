@@ -292,6 +292,7 @@ export interface QueuedPromptMessage extends QueuedEntryBase {
   readonly inlineSkillActivations?: readonly InlineSkillActivation[];
   readonly thinkingPrefill?: string;
   readonly thinkingPrefillContent?: string;
+  readonly thinkingPrefillSource?: string;
   readonly occupiedRetry?: boolean;
   readonly holdUntilTurnEnds?: boolean;
 }
@@ -342,6 +343,7 @@ export interface SteerInputItem {
   readonly inlineSkillActivations?: readonly InlineSkillActivation[];
   readonly thinkingPrefill?: string;
   readonly thinkingPrefillContent?: string;
+  readonly thinkingPrefillSource?: string;
 }
 
 export const INITIAL_LIVE_PANE: LivePaneState = {

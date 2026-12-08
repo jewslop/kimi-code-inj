@@ -84,6 +84,7 @@ describe('/inj', () => {
       'default',
       'Plan twice.',
       DEFAULT_THINKING_PREFILL_CONTENT,
+      'custom',
     );
     expect(host.showStatus).toHaveBeenCalledWith('/inj [custom] prefix: Plan twice.');
   });
