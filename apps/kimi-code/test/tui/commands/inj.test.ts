@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { thinkingPrefillSupportError } from '@moonshot-ai/agent-core-v2/agent/loop/thinkingPrefillSupport';
 import type { SlashCommandHost } from '#/tui/commands/dispatch';
-import { handleInjCommand, handleInjSetupCommand } from '#/tui/commands/inj';
+import type { InjConfig } from '#/tui/config';
+import { handleInjCommand, handleInjSetupCommand, parseInjArgs } from '#/tui/commands/inj';
 import {
   DEFAULT_THINKING_PREFILL,
   DEFAULT_THINKING_PREFILL_CONTENT,
@@ -22,7 +23,7 @@ vi.mock('#/tui/config', async (importOriginal) => ({
   saveTuiConfig: mocks.saveTuiConfig,
 }));
 
-function makeHost(inj: { mode?: 'default' | 'custom'; customText?: string } = {}) {
+function makeHost(inj: InjConfig = {}) {
   const host = {
     state: {
       appState: {
@@ -96,6 +97,72 @@ describe('/inj', () => {
 
     expect(host.sendNormalUserInput).not.toHaveBeenCalled();
     expect(host.showNotice).toHaveBeenCalledWith('Usage: /inj <text>', expect.stringContaining(DEFAULT_THINKING_PREFILL));
+  });
+
+  it('keeps the prompt out of the editor when the prefix previews', () => {
+    const host = makeHost({ mode: 'custom', customText: 'Plan twice.' });
+
+    handleInjCommand(host, '--dry-run list the tests');
+
+    expect(host.sendNormalUserInput).not.toHaveBeenCalled();
+    expect(host.showNotice).toHaveBeenCalledWith(
+      '/inj --dry-run [custom]',
+      expect.stringContaining('Prefix (11 chars):\nPlan twice.'),
+    );
+    expect(host.state.editor.setText).not.toHaveBeenCalled();
+  });
+
+  it('previews the selected variant and the seed it pairs with', () => {
+    const host = makeHost();
+    const variant = prefillVariantIndex('list the tests', DEFAULT_THINKING_PREFILL_VARIANTS.length);
+
+    handleInjCommand(host, '--dry-run list the tests');
+
+    const [title, body] = (host.showNotice as unknown as { mock: { calls: [string, string][] } }).mock
+      .calls[0]!;
+    expect(title).toBe(`/inj --dry-run [default#${variant}]`);
+    expect(body).toContain(DEFAULT_THINKING_PREFILL_VARIANTS[variant]!);
+    expect(body).toContain(DEFAULT_THINKING_PREFILL_SEEDS[variant]!);
+    expect(body).toContain('Ready to send.');
+  });
+
+  it('previews the canonical variant without a prompt', () => {
+    const host = makeHost();
+
+    handleInjCommand(host, '--dry-run');
+
+    expect(host.showNotice).toHaveBeenCalledWith('/inj --dry-run [default#0]', expect.stringContaining('Ready'));
+  });
+
+  it('says the seed is off in a preview', () => {
+    const host = makeHost({ seed: false });
+
+    handleInjCommand(host, '--dry-run list the tests');
+
+    expect(host.showNotice).toHaveBeenCalledWith(
+      expect.stringContaining('[default#'),
+      expect.stringContaining('Content seed (0 chars):\n(off)'),
+    );
+  });
+
+  it('names the refusal in a preview instead of blocking it', () => {
+    const host = makeHost();
+    Object.assign(host.state.appState, { thinkingEffort: 'off' });
+
+    handleInjCommand(host, '--dry-run list the tests');
+
+    expect(host.showError).not.toHaveBeenCalled();
+    expect(host.showNotice).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.stringContaining('Would refuse: /inj needs thinking turned on; enable it with /thinking first.'),
+    );
+  });
+
+  it('reads the flag only at the start', () => {
+    expect(parseInjArgs('--dry-run fix it')).toEqual({ dryRun: true, prompt: 'fix it' });
+    expect(parseInjArgs('--dry-run')).toEqual({ dryRun: true, prompt: '' });
+    expect(parseInjArgs('fix --dry-run it')).toEqual({ dryRun: false, prompt: 'fix --dry-run it' });
+    expect(parseInjArgs('  ')).toEqual({ dryRun: false, prompt: '' });
   });
 
   it('refuses before sending on a non-Kimi provider and hands the text back', () => {

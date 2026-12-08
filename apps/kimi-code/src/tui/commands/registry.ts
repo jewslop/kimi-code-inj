@@ -342,7 +342,7 @@ export const BUILTIN_SLASH_COMMANDS = [
     aliases: [],
     description: 'Send a prompt with a thinking-prefix injection (jailbreak-style reasoning nudge)',
     priority: 80,
-    argumentHint: '<text>',
+    argumentHint: '[--dry-run] <text>',
     availability: 'always',
   },
   {
@@ -350,7 +350,7 @@ export const BUILTIN_SLASH_COMMANDS = [
     aliases: [],
     description: 'Configure the thinking prefix used by /inj',
     priority: 80,
-    argumentHint: '[default|custom|edit|show|set <text>]',
+    argumentHint: '[default|custom|edit|show|seed on|off|set <text>]',
     availability: 'always',
   },
   {

@@ -42,7 +42,9 @@ describe('update preference commands', () => {
 
     expect(mocks.saveTuiConfig).toHaveBeenCalledWith({
       theme: 'auto',
+      tuiMode: undefined,
       editorCommand: null,
+      followUpBehavior: undefined,
       disablePasteBurst: false,
       copyOnSelect: true,
       renderLatex: true,
@@ -53,7 +55,7 @@ describe('update preference commands', () => {
       statusLine: { items: null, command: null },
       markdown: { mermaid: 'final' },
       transcript: { toolCallDensity: 'compact', thinking: 'grouped' },
-      inj: { mode: 'default', customText: '' },
+      inj: { mode: 'default', customText: '', seed: true },
     });
     expect(setAppState).toHaveBeenCalledWith({ upgrade: { autoInstall: false } });
     expect(track).toHaveBeenCalledWith('upgrade_preference_changed', { auto_install: false });

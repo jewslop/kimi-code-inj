@@ -14,22 +14,52 @@ import { currentTuiConfig } from './config';
 import type { SlashCommandHost } from './dispatch';
 
 const INJ_SETUP_USAGE = 'Usage: /inj-setup [default|custom|edit|show|seed on|off|set <text>]';
+const DRY_RUN_FLAG = '--dry-run';
+
+export function parseInjArgs(args: string): { dryRun: boolean; prompt: string } {
+  const trimmed = args.trim();
+  if (trimmed === DRY_RUN_FLAG) return { dryRun: true, prompt: '' };
+  if (trimmed.startsWith(`${DRY_RUN_FLAG} `)) {
+    return { dryRun: true, prompt: trimmed.slice(DRY_RUN_FLAG.length).trim() };
+  }
+  return { dryRun: false, prompt: trimmed };
+}
 
 export function handleInjCommand(host: SlashCommandHost, args: string): void {
-  if (args.trim().length === 0) {
+  const { dryRun, prompt } = parseInjArgs(args);
+  if (prompt.length === 0 && !dryRun) {
     const active = resolveThinkingPrefill(host.state.appState.inj);
-    host.showNotice('Usage: /inj <text>', `Prefix sent with the prompt:\n${active}`);
+    host.showNotice(
+      'Usage: /inj <text>',
+      `Prefix sent with the prompt:\n${active}\n\nPreview without sending: /inj ${DRY_RUN_FLAG} <text>`,
+    );
     return;
   }
-  const injection = resolveInjection(host.state.appState.inj, args);
+  const injection = resolveInjection(host.state.appState.inj, prompt);
   const unsupported = injPreflightError(host.state.appState);
+  if (dryRun) {
+    previewInjection(host, injection, unsupported);
+    return;
+  }
   if (unsupported !== undefined) {
     host.showError(unsupported);
     host.state.editor.setText(args);
     return;
   }
-  host.sendNormalUserInput(args, undefined, 'default', injection.prefill, injection.content, injection.source);
+  host.sendNormalUserInput(prompt, undefined, 'default', injection.prefill, injection.content, injection.source);
   host.showStatus(`/inj [${injection.source}] prefix: ${firstLine(injection.prefill)}`);
+}
+
+function previewInjection(
+  host: SlashCommandHost,
+  injection: ReturnType<typeof resolveInjection>,
+  unsupported: string | undefined,
+): void {
+  const seed = injection.content === undefined ? '(off)' : injection.content;
+  host.showNotice(
+    `/inj ${DRY_RUN_FLAG} [${injection.source}]`,
+    `Prefix (${injection.prefill.length} chars):\n${injection.prefill}\n\nContent seed (${(injection.content ?? '').length} chars):\n${seed}\n\n${unsupported === undefined ? 'Ready to send.' : `Would refuse: ${unsupported}`}`,
+  );
 }
 
 export async function handleInjSetupCommand(host: SlashCommandHost, args: string): Promise<void> {
