@@ -74,7 +74,7 @@ describe('/inj', () => {
       'default',
       'Plan twice.',
     );
-    expect(host.showStatus).toHaveBeenCalledWith('/inj prefix: Plan twice.');
+    expect(host.showStatus).toHaveBeenCalledWith('/inj [custom] prefix: Plan twice.');
   });
 
   it('explains itself instead of sending an empty prompt', () => {

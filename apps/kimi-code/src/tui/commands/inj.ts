@@ -22,7 +22,7 @@ export function handleInjCommand(host: SlashCommandHost, args: string): void {
     return;
   }
   host.sendNormalUserInput(args, undefined, 'default', prefill);
-  host.showStatus(`/inj prefix: ${firstLine(prefill)}`);
+  host.showStatus(`/inj [${host.state.appState.inj?.mode ?? 'default'}] prefix: ${firstLine(prefill)}`);
 }
 
 export async function handleInjSetupCommand(host: SlashCommandHost, args: string): Promise<void> {
