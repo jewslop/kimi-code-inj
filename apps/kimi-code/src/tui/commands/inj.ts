@@ -19,7 +19,7 @@ export function handleInjCommand(host: SlashCommandHost, args: string): void {
     host.showNotice('Usage: /inj <text>', `Prefix sent with the prompt:\n${active}`);
     return;
   }
-  const prefill = resolveThinkingPrefill(host.state.appState.inj);
+  const prefill = resolveThinkingPrefill(host.state.appState.inj, args);
   const unsupported = injPreflightError(host.state.appState);
   if (unsupported !== undefined) {
     host.showError(unsupported);

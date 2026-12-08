@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
-import { DEFAULT_THINKING_PREFILL } from '#/tui/constant/inj';
+import { DEFAULT_THINKING_PREFILL_VARIANTS } from '#/tui/constant/inj';
 
 import {
   deleteAllKittyImages,
@@ -9129,11 +9129,12 @@ capabilities = ["image_in", "video_in"]
         JSON.stringify(message.content).includes('Explain the cache.'),
       );
       expect(promptAt).toBeGreaterThan(0);
-      expect(body.messages.at(-1)).toMatchObject({
+      const injected = body.messages.at(-1)!;
+      expect(injected).toMatchObject({
         role: 'assistant',
         content: 'Doing it. Below, smallest piece first, with why each one is needed.',
-        reasoning_content: DEFAULT_THINKING_PREFILL,
       });
+      expect(DEFAULT_THINKING_PREFILL_VARIANTS).toContain(injected.reasoning_content);
 
       await vi.waitUntil(() => driver!.state.appState.streamingPhase === 'idle');
       model.verify();

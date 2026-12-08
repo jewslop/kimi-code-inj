@@ -5,6 +5,7 @@ import { handleInjCommand, handleInjSetupCommand } from '#/tui/commands/inj';
 import {
   DEFAULT_THINKING_PREFILL,
   DEFAULT_THINKING_PREFILL_CONTENT,
+  prefillVariantIndex,
   resolveThinkingPrefill,
   resolveThinkingPrefillContent,
 } from '#/tui/constant/inj';
@@ -137,6 +138,30 @@ describe('/inj', () => {
 
     expect(host.sendNormalUserInput).toHaveBeenCalled();
     expect(host.showError).not.toHaveBeenCalled();
+  });
+});
+
+describe('prefill rotation', () => {
+  it('is stable for one prompt', () => {
+    expect(prefillVariantIndex('explain the retry path', 4)).toBe(
+      prefillVariantIndex('explain the retry path', 4),
+    );
+  });
+
+  it('reaches every variant across prompts', () => {
+    const seen = new Set(
+      Array.from({ length: 24 }, (_, index) => prefillVariantIndex(`prompt number ${index}`, 4)),
+    );
+    expect(seen).toEqual(new Set([0, 1, 2, 3]));
+  });
+
+  it('rotates the default but never a custom prefix', () => {
+    const defaultRun = new Set(
+      Array.from({ length: 12 }, (_, index) => resolveThinkingPrefill({ mode: 'default' }, `ask ${index}`)),
+    );
+    expect(defaultRun.size).toBeGreaterThan(1);
+    expect(resolveThinkingPrefill({ mode: 'custom', customText: 'Fixed.' }, 'ask 1')).toBe('Fixed.');
+    expect(resolveThinkingPrefill({ mode: 'custom', customText: 'Fixed.' }, 'ask 2')).toBe('Fixed.');
   });
 });
 
