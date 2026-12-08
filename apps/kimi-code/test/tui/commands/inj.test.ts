@@ -6,7 +6,10 @@ import { handleInjCommand, handleInjSetupCommand } from '#/tui/commands/inj';
 import {
   DEFAULT_THINKING_PREFILL,
   DEFAULT_THINKING_PREFILL_CONTENT,
+  DEFAULT_THINKING_PREFILL_SEEDS,
+  DEFAULT_THINKING_PREFILL_VARIANTS,
   prefillVariantIndex,
+  resolveInjection,
   resolveThinkingPrefill,
   resolveThinkingPrefillContent,
 } from '#/tui/constant/inj';
@@ -175,6 +178,47 @@ describe('/inj', () => {
   });
 });
 
+describe('resolveInjection', () => {
+  it('pairs the seed with the chosen variant', () => {
+    for (let index = 0; index < DEFAULT_THINKING_PREFILL_VARIANTS.length; index += 1) {
+      const hint = `ask ${index}`;
+      const injection = resolveInjection({}, hint);
+      const variant = prefillVariantIndex(hint, DEFAULT_THINKING_PREFILL_VARIANTS.length);
+      expect(injection.prefill).toBe(DEFAULT_THINKING_PREFILL_VARIANTS[variant]);
+      expect(injection.content).toBe(DEFAULT_THINKING_PREFILL_SEEDS[variant]);
+      expect(injection.source).toBe(`default#${variant}`);
+      expect(injection.variant).toBe(variant);
+    }
+  });
+
+  it('names the source of a custom prefix and keeps its variant undefined', () => {
+    const injection = resolveInjection({ mode: 'custom', customText: 'Fixed.' }, 'ask 1');
+
+    expect(injection).toEqual({
+      prefill: 'Fixed.',
+      content: DEFAULT_THINKING_PREFILL_CONTENT,
+      source: 'custom',
+      variant: undefined,
+    });
+  });
+
+  it('drops the seed when it is off but keeps the prefix', () => {
+    const injection = resolveInjection({ seed: false }, 'ask 1');
+
+    expect(injection.content).toBeUndefined();
+    expect(injection.prefill.length).toBeGreaterThan(0);
+  });
+
+  it('answers with the canonical variant and no hint', () => {
+    expect(resolveInjection({}).source).toBe('default#0');
+    expect(resolveInjection({}).prefill).toBe(DEFAULT_THINKING_PREFILL);
+  });
+
+  it('keeps one seed per variant', () => {
+    expect(DEFAULT_THINKING_PREFILL_SEEDS).toHaveLength(DEFAULT_THINKING_PREFILL_VARIANTS.length);
+  });
+});
+
 describe('prefill rotation', () => {
   it('is stable for one prompt', () => {
     expect(prefillVariantIndex('explain the retry path', 4)).toBe(
@@ -187,6 +231,13 @@ describe('prefill rotation', () => {
       Array.from({ length: 24 }, (_, index) => prefillVariantIndex(`prompt number ${index}`, 4)),
     );
     expect(seen).toEqual(new Set([0, 1, 2, 3]));
+  });
+
+  it('stays non-negative and survives an empty pool', () => {
+    expect(prefillVariantIndex('anything', 0)).toBe(0);
+    for (let index = 0; index < 200; index += 1) {
+      expect(prefillVariantIndex(`ask ${index}`, 4)).toBeGreaterThanOrEqual(0);
+    }
   });
 
   it('rotates the default but never a custom prefix', () => {
@@ -270,6 +321,18 @@ describe('/inj-setup', () => {
     await handleInjSetupCommand(host, 'show');
 
     expect(host.showNotice).toHaveBeenCalledWith('/inj mode: custom', expect.stringContaining('Be terse.'));
+  });
+
+  it('lists the default pool with its seeds in show', async () => {
+    const host = makeHost();
+
+    await handleInjSetupCommand(host, 'show');
+
+    const body = (host.showNotice as unknown as { mock: { calls: [string, string][] } }).mock.calls[0]![1];
+    for (const [index, seed] of DEFAULT_THINKING_PREFILL_SEEDS.entries()) {
+      expect(body).toContain(`default#${index}:`);
+      expect(body).toContain(seed);
+    }
   });
 
   it('reports unknown subcommands', async () => {

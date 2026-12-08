@@ -3,9 +3,11 @@ import { InjPrefixEditorComponent } from '../components/dialogs/inj-prefix-edito
 import { DEFAULT_INJ_CONFIG, saveTuiConfig, type InjConfig } from '../config';
 import {
   DEFAULT_THINKING_PREFILL,
+  DEFAULT_THINKING_PREFILL_SEEDS,
+  DEFAULT_THINKING_PREFILL_VARIANTS,
   injPreflightError,
+  resolveInjection,
   resolveThinkingPrefill,
-  resolveThinkingPrefillContent,
 } from '../constant/inj';
 import { formatErrorMessage } from '../utils/event-payload';
 import { currentTuiConfig } from './config';
@@ -19,17 +21,15 @@ export function handleInjCommand(host: SlashCommandHost, args: string): void {
     host.showNotice('Usage: /inj <text>', `Prefix sent with the prompt:\n${active}`);
     return;
   }
-  const prefill = resolveThinkingPrefill(host.state.appState.inj, args);
+  const injection = resolveInjection(host.state.appState.inj, args);
   const unsupported = injPreflightError(host.state.appState);
   if (unsupported !== undefined) {
     host.showError(unsupported);
     host.state.editor.setText(args);
     return;
   }
-  host.sendNormalUserInput(args, undefined, 'default', prefill, resolveThinkingPrefillContent(host.state.appState.inj));
-  host.showStatus(
-    `/inj [${host.state.appState.inj?.mode ?? 'default'}] prefix: ${firstLine(prefill)}`,
-  );
+  host.sendNormalUserInput(args, undefined, 'default', injection.prefill, injection.content);
+  host.showStatus(`/inj [${injection.source}] prefix: ${firstLine(injection.prefill)}`);
 }
 
 export async function handleInjSetupCommand(host: SlashCommandHost, args: string): Promise<void> {
@@ -117,9 +117,12 @@ function showInjSetupPicker(host: SlashCommandHost, current: InjConfig): void {
 function showInjSetting(host: SlashCommandHost, current: InjConfig): void {
   const active = resolveThinkingPrefill(current);
   const saved = (current.customText ?? '').trim();
+  const pool = DEFAULT_THINKING_PREFILL_VARIANTS.map(
+    (variant, index) => `default#${index}: ${firstLine(variant)}\nseed: ${DEFAULT_THINKING_PREFILL_SEEDS[index]}`,
+  ).join('\n\n');
   host.showNotice(
     `/inj mode: ${current.mode ?? 'default'}`,
-    `Active prefix:\n${active}\n\nContent seed: ${current.seed === false ? 'off' : 'on'}\n\nSaved custom text:\n${saved.length > 0 ? current.customText : '(none)'}`,
+    `Active prefix:\n${active}\n\nContent seed: ${current.seed === false ? 'off' : 'on'}\n\nDefault pool (rotated by the prompt):\n${pool}\n\nSaved custom text:\n${saved.length > 0 ? current.customText : '(none)'}`,
   );
 }
 
