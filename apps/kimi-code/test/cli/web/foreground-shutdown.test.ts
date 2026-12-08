@@ -28,6 +28,17 @@ function sendSignal(server: TestProcess, signal: NodeJS.Signals): void {
   else process.kill(server.pid, signal);
 }
 
+function withoutNodeWarnings(stderr: string): string {
+  return stderr
+    .split('\n')
+    .filter((line) => {
+      const trimmed = line.trim();
+      return !/^\(node:\d+\) \[DEP\d+\]/.test(trimmed) && !trimmed.startsWith('(Use `node --trace-deprecation');
+    })
+    .join('\n')
+    .trim();
+}
+
 describe('kimi web foreground shutdown', () => {
   it.each([
     { failure: 'none', signal: 'SIGTERM', code: 0, stderr: /^$/ },
@@ -72,7 +83,7 @@ describe('kimi web foreground shutdown', () => {
         sendSignal(server, signal);
         const exit = await until('kimi web to exit', () => server?.exit());
         expect(exit, server.describe()).toEqual({ code, signal: null });
-        expect(server.stderrTail()).toMatch(stderr);
+        expect(withoutNodeWarnings(server.stderrTail())).toMatch(stderr);
         expect(server.stdoutTail()).not.toContain('Kimi web:');
         await expect(readdir(instances)).resolves.toEqual(failure === 'server' ? [registration] : []);
         expect(await server.networkViolations()).toEqual([]);
