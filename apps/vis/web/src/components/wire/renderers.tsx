@@ -413,6 +413,11 @@ export const WIRE_RENDERERS: RendererMap = {
             <Pill tone="turn" variant="soft">
               {r.origin.kind}
             </Pill>
+            {r.thinkingPrefillSource === undefined ? null : (
+              <Pill tone="turn" variant="soft">
+                {r.thinkingPrefillSource}
+              </Pill>
+            )}
             <span className="truncate text-fg-1">→ {truncate(text, 80)}</span>
           </span>
         ),
@@ -424,6 +429,21 @@ export const WIRE_RENDERERS: RendererMap = {
           <FieldRow label="origin" wide>
             <JsonViewer value={r.origin} defaultOpenDepth={2} />
           </FieldRow>
+          {r.thinkingPrefill === undefined ? null : (
+            <FieldRow label="thinking prefill" wide>
+              <div className="space-y-1">
+                {r.thinkingPrefillSource === undefined ? null : (
+                  <Pill tone="turn" variant="soft">
+                    {r.thinkingPrefillSource}
+                  </Pill>
+                )}
+                <p className="whitespace-pre-wrap font-mono text-[12px] text-fg-1">{r.thinkingPrefill}</p>
+                {r.thinkingPrefillContent === undefined ? null : (
+                  <p className="whitespace-pre-wrap text-[12px] text-fg-2">seed: {r.thinkingPrefillContent}</p>
+                )}
+              </div>
+            </FieldRow>
+          )}
         </div>
         <div>
           <div className="mb-1 text-fg-2">

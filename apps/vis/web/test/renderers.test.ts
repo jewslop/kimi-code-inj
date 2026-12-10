@@ -128,6 +128,38 @@ describe('wire renderers', () => {
     expect(markup).toContain('1 profiles');
   });
 
+  it('shows the injected thinking prefill, its seed and its source on the prompt', () => {
+    const renderer = WIRE_RENDERERS['turn.prompt'];
+    const record = {
+      type: 'turn.prompt',
+      agentId: 'main',
+      turnId: 1,
+      input: [{ type: 'text', text: 'add a login form' }],
+      origin: { kind: 'user' },
+      thinkingPrefill: 'The scope is closed: the first thing to pin down is',
+      thinkingPrefillContent: 'Doing it. ',
+      thinkingPrefillSource: 'default#2',
+    } as unknown as Parameters<typeof renderer.headline>[0];
+    expect(renderToStaticMarkup(renderer.headline(record).main)).toContain('default#2');
+    const markup = renderToStaticMarkup(renderer.detail!(record));
+    expect(markup).toContain('thinking prefill');
+    expect(markup).toContain('the first thing to pin down is');
+    expect(markup).toContain('seed: Doing it.');
+  });
+
+  it('leaves the prompt markup unchanged without a prefill', () => {
+    const renderer = WIRE_RENDERERS['turn.prompt'];
+    const record = {
+      type: 'turn.prompt',
+      agentId: 'main',
+      turnId: 1,
+      input: [{ type: 'text', text: 'plain ask' }],
+      origin: { kind: 'user' },
+    } as unknown as Parameters<typeof renderer.headline>[0];
+    expect(renderToStaticMarkup(renderer.headline(record).main)).not.toContain('default#');
+    expect(renderToStaticMarkup(renderer.detail!(record))).not.toContain('thinking prefill');
+  });
+
   it('renders the model pool size from the models record', () => {
     const renderer = WIRE_RENDERERS['changeNotifier.snapshot'];
     const record = {
