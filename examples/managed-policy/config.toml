@@ -36,4 +36,4 @@ command = '''node "$(if [ -d '/Library/Application Support/Kimi/Code' ]; then pr
 timeout = 5
 
 # Windows alternative (replace the command above when deploying to C:\Program Files\Kimi\Code):
-# command = 'node "C:\Program Files\Kimi\Code\scripts\audit-hook.mjs"'
+# command = 'node "C:\Program Files\Kimi\Code\scripts\audit-hook.mjs"'s
