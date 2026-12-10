@@ -60,6 +60,9 @@ const turnPromptSchema = z.object({
   promptId: z.string().optional(),
   turnId: z.number().optional(),
   trigger: z.enum(['normal', 'notify', 'continue']).optional(),
+  thinkingPrefill: z.string().trim().min(1).max(4000).optional(),
+  thinkingPrefillContent: z.string().trim().min(1).max(2000).optional(),
+  thinkingPrefillSource: z.string().trim().min(1).max(64).optional(),
 });
 
 export class TurnPrompt extends AgentEvent2<z.infer<typeof turnPromptSchema>> {
@@ -74,6 +77,9 @@ export interface TurnPrompt {
   readonly promptId?: string;
   readonly turnId?: number;
   readonly trigger?: 'normal' | 'notify' | 'continue';
+  readonly thinkingPrefill?: string;
+  readonly thinkingPrefillContent?: string;
+  readonly thinkingPrefillSource?: string;
 }
 
 const turnSteerSchema = z.object({

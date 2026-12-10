@@ -1038,6 +1038,9 @@ interface TurnPromptPayload {
   promptId?: string;
   turnId?: number;
   trigger?: 'normal' | 'notify' | 'continue';
+  thinkingPrefill?: string;
+  thinkingPrefillContent?: string;
+  thinkingPrefillSource?: string;
 }
 
 /**

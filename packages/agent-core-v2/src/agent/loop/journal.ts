@@ -77,6 +77,11 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function blankToUndefined(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed === undefined || trimmed === '' ? undefined : trimmed;
+}
+
 function entryKey(entry: RemindMessage): string {
   return JSON.stringify([
     entry.role,
@@ -675,25 +680,21 @@ export class LoopJournal implements IDisposable {
     const prompt = entry ?? turn.entry;
     const input = prompt?.content ?? [];
     const promptOrigin: PromptOrigin = prompt === undefined ? { kind: 'user' } : origin(prompt);
+    const payload = {
+      agentId: this.agentId,
+      input,
+      origin: promptOrigin,
+      promptId: prompt?.attributes?.promptId,
+      turnId: this.turnId,
+      trigger: turn.trigger,
+      thinkingPrefill: blankToUndefined(prompt?.attributes?.thinkingPrefill),
+      thinkingPrefillContent: blankToUndefined(prompt?.attributes?.thinkingPrefillContent),
+      thinkingPrefillSource: blankToUndefined(prompt?.attributes?.thinkingPrefillSource),
+    };
     if (this.dispatcher === undefined) {
-      this.write({
-        type: 'turn.prompt',
-        agentId: this.agentId,
-        input,
-        origin: promptOrigin,
-        promptId: prompt?.attributes?.promptId,
-        turnId: this.turnId,
-        trigger: turn.trigger,
-      });
+      this.write({ type: 'turn.prompt', ...payload });
     } else {
-      void this.dispatcher.dispatch(new TurnPrompt({
-        agentId: this.agentId,
-        input,
-        origin: promptOrigin,
-        promptId: prompt?.attributes?.promptId,
-        turnId: this.turnId,
-        trigger: turn.trigger,
-      }));
+      void this.dispatcher.dispatch(new TurnPrompt(payload));
     }
     turn.prompted = true;
   }

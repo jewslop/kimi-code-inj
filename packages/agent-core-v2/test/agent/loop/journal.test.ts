@@ -179,6 +179,38 @@ describe('loop journal restore', () => {
     expect(historical.at(-1)).toMatchObject({ turnId: 2 });
   });
 
+  it('records the thinking prefill, its seed and its source on the prompt', () => {
+    const records: WireRecord[] = [];
+    const journal = new LoopJournal(memoryWire(records), 'main');
+    const injected = createUserMessage('go', {
+      source: 'input',
+      promptId: 'inj',
+      thinkingPrefill: '  The scope question was settled: ',
+      thinkingPrefillContent: 'Doing it. ',
+      thinkingPrefillSource: 'default#2',
+    });
+    journal.append({ type: 'turn.started', turnId: 0, trigger: 'normal', message: injected });
+
+    expect(records.filter((record) => record.type === 'turn.prompt')).toMatchObject([{
+      turnId: 0,
+      thinkingPrefill: 'The scope question was settled:',
+      thinkingPrefillContent: 'Doing it.',
+      thinkingPrefillSource: 'default#2',
+    }]);
+  });
+
+  it('omits the thinking prefill keys for a blank or absent prefix', () => {
+    const records: WireRecord[] = [];
+    const journal = new LoopJournal(memoryWire(records), 'main');
+    const blank = createUserMessage('go', { source: 'input', promptId: 'blank', thinkingPrefill: '   ' });
+    journal.append({ type: 'turn.started', turnId: 0, trigger: 'normal', message: blank });
+
+    const recorded = records.find((record) => record.type === 'turn.prompt')!;
+    expect(recorded['thinkingPrefill']).toBeUndefined();
+    expect(recorded['thinkingPrefillContent']).toBeUndefined();
+    expect(recorded['thinkingPrefillSource']).toBeUndefined();
+  });
+
   it('persists a single step.begin/end pair with the step.started id across retries', () => {
     const records: WireRecord[] = [];
     const journal = new LoopJournal(memoryWire(records), 'main');

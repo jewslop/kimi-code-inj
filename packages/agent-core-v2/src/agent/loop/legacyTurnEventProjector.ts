@@ -103,6 +103,9 @@ export function subscribeLegacyTurnEvents(
   ): void => {
     const origin = (message?.attributes?.origin as PromptOrigin | undefined) ?? USER_PROMPT_ORIGIN;
     const promptId = message?.attributes?.promptId;
+    const prefill = message?.attributes?.thinkingPrefill?.trim();
+    const prefillContent = message?.attributes?.thinkingPrefillContent?.trim();
+    const prefillSource = message?.attributes?.thinkingPrefillSource?.trim();
     options.onEvent({
       type: 'turn.prompt',
       time: envelope.time,
@@ -112,6 +115,9 @@ export function subscribeLegacyTurnEvents(
       ...(promptId === undefined ? {} : { promptId }),
       turnId,
       trigger: trigger === 'notify' || trigger === 'continue' ? trigger : 'normal',
+      ...(prefill === undefined || prefill === '' ? {} : { thinkingPrefill: prefill }),
+      ...(prefillContent === undefined || prefillContent === '' ? {} : { thinkingPrefillContent: prefillContent }),
+      ...(prefillSource === undefined || prefillSource === '' ? {} : { thinkingPrefillSource: prefillSource }),
     });
   };
 
