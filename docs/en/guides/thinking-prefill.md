@@ -72,7 +72,7 @@ prints the resolved variant and source tag, the prefix, the seed and both length
 
 ## Provenance
 
-Each injection carries a source tag, `custom` or `default#<n>`, next to the prefix and the seed. `/inj` prints it in the status line, and it is recorded on the prompt's attributes so a later session can tell which variant produced a run.
+Each injection carries a source tag, `custom` or `default#<n>`, next to the prefix and the seed. `/inj` prints it in the status line; the prefix, the seed and the tag are stored in the user message's attributes and copied onto the session's `turn.prompt` wire record, so a later session can tell which variant produced a run even without the terminal scrollback. The wire viewer shows the tag next to the prompt and the full prefix with its seed in the record's detail panel.
 
 ## Interaction with the queue
 
