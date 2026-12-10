@@ -753,7 +753,7 @@ function friendlyZodExpr(expr: string, ownerFile: string, depth = 0): Sketch {
     }
     return truncate(`${typeName} = ${stringifySketch(summary)}`, 1024);
   }
-  if (/^z\.string\(\)$/.test(text)) return 'string';
+  if (/^z\.string\(\)(?:\.\w+\([^()]*\))*$/.test(text)) return 'string';
   if (/^z\.number\(\)$/.test(text)) return 'number';
   if (/^z\.boolean\(\)$/.test(text)) return 'boolean';
   if (/^z\.(?:int|integer)\(\)$/.test(text)) return 'integer';
