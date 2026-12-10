@@ -165,9 +165,52 @@ describe('trailingThinkingPrefill', () => {
       }),
     ).toBe('step one.');
   });
+
+  it('keeps the prefix across a tool-free step when a retry message carries its own', () => {
+    const base = withPrefill('step one.');
+    const stalled = { role: 'assistant' as const, content: [{ type: 'text' as const, text: 'planned' }], toolCalls: [] };
+    const retry = {
+      role: 'user' as const,
+      content: [{ type: 'text' as const, text: 'still nothing' }],
+      attributes: {
+        origin: { kind: 'retry' },
+        thinkingPrefill: '  escalated.  ',
+        thinkingPrefillContent: 'Doing it.',
+      },
+    };
+    expect(
+      trailingThinkingPrefill({
+        ...base,
+        content: { messages: [...base.content.messages, stalled, retry] },
+      }),
+    ).toBe('escalated.');
+  });
 });
 
 describe('withThinkingPrefill', () => {
+  it('carries the seed of a retry message past the first step', () => {
+    const base = withPrefill('step one.');
+    const stalled = { role: 'assistant' as const, content: [{ type: 'text' as const, text: 'planned' }], toolCalls: [] };
+    const retry = {
+      role: 'user' as const,
+      content: [{ type: 'text' as const, text: 'still nothing' }],
+      attributes: {
+        origin: { kind: 'retry' },
+        thinkingPrefill: 'escalated.',
+        thinkingPrefillContent: 'Doing it.',
+      },
+    };
+    const patched = withThinkingPrefill(
+      { ...base, content: { messages: [...base.content.messages, stalled, retry] } },
+      KIMI,
+    );
+    expect(patched.protocol.options).toEqual({
+      reasoningKey: 'reasoning_content',
+      thinkingPrefill: 'escalated.',
+      thinkingPrefillContent: 'Doing it.',
+    });
+  });
+
   it('rides the prefix on the protocol options', () => {
     const patched = withThinkingPrefill(withPrefill('step one.'), KIMI);
     expect(patched.protocol.options).toEqual({

@@ -2954,6 +2954,7 @@ describe('ToolExecutor handler kernel', () => {
             output: 'synthetic failure',
             isError: true,
             stopTurn: true,
+            continueStep: false,
             note: 'legacy note',
             spill: { outputPath: '/unused' },
           };
@@ -2984,6 +2985,7 @@ describe('ToolExecutor handler kernel', () => {
             return {
               output: [{ type: 'text', text: 'legacy final' }],
               stopTurn: true,
+              continueStep: false,
               note: 'legacy note',
               spill: { outputPath: '/unused' },
             };

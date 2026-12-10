@@ -203,6 +203,7 @@ async function runGoalStep(loopService: StubLoop, turn: StubTurn): Promise<boole
     finishReason: 'completed' as const,
     tools: [],
     stopTurn: false,
+    continueStep: false,
   };
   await loopService.hooks.onWillBeginStep.run(step);
   await loopService.hooks.onDidFinishStep.run(afterStep);
@@ -249,6 +250,7 @@ async function runTerminalUpdateGoalResult(
       result: { output },
     }],
     stopTurn: false,
+    continueStep: false,
   });
 }
 
@@ -1353,6 +1355,7 @@ describe('AgentGoalService core workflow hooks', () => {
       finishReason: 'completed',
       tools: [],
       stopTurn: false,
+      continueStep: false,
     });
 
     expect(loopService.snapshot().hasPendingRequests).toBe(false);
@@ -1613,6 +1616,7 @@ describe('AgentGoalService core workflow hooks', () => {
       finishReason: 'completed',
       tools: [],
       stopTurn: false,
+      continueStep: false,
     };
     await loopService.hooks.onDidFinishStep.run(afterStep);
 
@@ -1680,6 +1684,7 @@ describe('AgentGoalService core workflow hooks', () => {
       finishReason: 'completed',
       tools: [],
       stopTurn: false,
+      continueStep: false,
     };
     await loopService.hooks.onDidFinishStep.run(afterStep);
 
@@ -1811,6 +1816,7 @@ describe('AgentGoalService core workflow hooks', () => {
       finishReason: 'completed' as const,
       tools: [],
       stopTurn: false,
+      continueStep: false,
     };
     await loopService.hooks.onWillBeginStep.run(step);
 
@@ -1834,6 +1840,7 @@ describe('AgentGoalService core workflow hooks', () => {
       finishReason: 'completed' as const,
       tools: [],
       stopTurn: false,
+      continueStep: false,
     };
     await loopService.hooks.onDidFinishStep.run(secondAfterStep);
     endTurn(eventBus, turn);

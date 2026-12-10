@@ -179,6 +179,7 @@ async function afterStep(
     finishReason: 'completed',
     tools: [],
     stopTurn: false,
+    continueStep: false,
   };
   h.steps.push(context);
   await h.loop.hooks.onDidFinishStep.run(context);

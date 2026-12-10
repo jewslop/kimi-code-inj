@@ -118,6 +118,7 @@ function makeAfterStep(signal: AbortSignal): AfterStepContext {
     finishReason: 'completed',
     tools: [],
     stopTurn: false,
+    continueStep: false,
   };
 }
 

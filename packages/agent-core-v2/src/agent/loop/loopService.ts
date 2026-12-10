@@ -26,6 +26,11 @@ import {
   withThinkingPrefill,
   type ThinkingPrefillSupport,
 } from './thinkingPrefill';
+import {
+  shouldEscalate,
+  THINKING_PREFILL_ESCALATION_SOURCE,
+  thinkingPrefillEscalationMessage,
+} from './thinkingPrefillEscalation';
 import { AgentLoopProjector } from './projector';
 import { createStructureRecovery, createStructureResolver } from './projectionPolicy';
 import { createToolSelectResolver } from './toolSelectPolicy';
@@ -143,6 +148,7 @@ import {
   type PromptSnapshot,
   type PromptSubmitContext,
   type PromptWaitMode,
+  type AfterStepContext,
   type PromptWaitOptions,
   type SteerResult,
   type Turn,
@@ -315,6 +321,10 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
       point: 'step.stopping',
       hook: (event) => this.turns.stepStopping(event),
     });
+    this._register(this.hooks.onDidFinishStep.register('thinking-prefill-escalation', async (context, next) => {
+      this.escalateToolFreeStep(context);
+      await next();
+    }));
     this.profileAdapter = new AgentLoopProfileAdapter(
       profile,
       dispatcher,
@@ -1453,6 +1463,12 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     return true;
   }
 
+  /** A queued prompt or notify keeps the turn going on its own, so no retry is needed. */
+  private hasQueuedTurn(): boolean {
+    const inbox = this.loop.state.inbox;
+    return inbox.normal.length > 0 || inbox.notify.length > 0;
+  }
+
   private hasPendingRequests(): boolean {
     if (this.disposing) return false;
     if (this.initialized) return this.loop.state.hasPendingWork;
@@ -1483,6 +1499,29 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
     if (!this.initialized) return;
     if (reminders.length > 0) loop.remind(...reminders);
     loop.continue({ force: true });
+  }
+
+  /**
+   * A prefilled prompt whose first step calls no tool answered in prose. Ask for one
+   * more step with a sharper prefix instead of letting the turn end on it. The second
+   * step is no longer a first step, so the retry cannot repeat.
+   */
+  private escalateToolFreeStep(context: AfterStepContext): void {
+    if (this.disposing) return;
+    if (!this.flags.enabled(THINKING_PREFILL_FLAG_ID)) return;
+    if (this.config.get<LoopControl>(LOOP_CONTROL_SECTION)?.thinkingPrefillEscalation === false) return;
+    const escalated = shouldEscalate({
+      firstStepOfTurn: context.firstStepOfTurn,
+      finishReason: context.finishReason,
+      toolCallCount: context.tools.length,
+      aborted: context.signal.aborted,
+      promptPrefill: this.prompts.activePrompt()?.entry.attributes?.thinkingPrefill?.trim() || undefined,
+      pendingWork: this.hasQueuedTurn(),
+    });
+    if (!escalated) return;
+    context.continueStep = true;
+    context.continueReason = THINKING_PREFILL_ESCALATION_SOURCE;
+    this.loop.remind(thinkingPrefillEscalationMessage());
   }
 
   async retry(): Promise<TurnResult | undefined> {

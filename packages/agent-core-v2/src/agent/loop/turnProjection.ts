@@ -304,6 +304,7 @@ export class AgentTurnProjection {
         tools: step.tools,
         stopTurn: step.tools.some((tool) => tool.result?.stopTurn === true),
         stopReason: step.tools.find((tool) => tool.result?.stopTurnReason !== undefined)?.result?.stopTurnReason,
+        continueStep: false,
       };
       let turnOutcome: TerminalTurnOutcome | undefined;
       try {
@@ -319,6 +320,9 @@ export class AgentTurnProjection {
       if (context.stopTurn) {
         turn.forcedStopReason = context.stopReason;
         return { type: 'done', cause: { by: 'afterStep', reason: 'stop_turn' } };
+      }
+      if (context.continueStep) {
+        return { type: 'continue', cause: { by: 'afterStep', reason: context.continueReason ?? 'continued' } };
       }
       return undefined;
     }

@@ -29,6 +29,8 @@ export interface TrailingPrefill {
   readonly prefill: string;
   readonly content: string | undefined;
   readonly firstStep: boolean;
+  /** The prompt asked for its prefix even though the step before it called no tool. */
+  readonly forced: boolean;
 }
 
 export function trailingPrefill(request: LlmRequest): TrailingPrefill | undefined {
@@ -51,13 +53,17 @@ export function trailingPrefill(request: LlmRequest): TrailingPrefill | undefine
     }
     if (message.role !== 'user') continue;
     if (message.attributes?.origin?.kind === 'injection') continue;
-    if (continuesOrdinaryToolCalls === false) return undefined;
+    // An escalated continuation asks for its prefix by itself: the step before it was
+    // deliberately tool-free, so the "answer already written" rule must not drop it.
+    const forced = message.attributes?.origin?.kind === 'retry';
+    if (continuesOrdinaryToolCalls === false && !forced) return undefined;
     const prefill = message.attributes?.thinkingPrefill?.trim();
     if (prefill === undefined || prefill === '') return undefined;
     return {
       prefill,
       content: message.attributes?.thinkingPrefillContent?.trim(),
       firstStep: !messages.slice(index + 1).some((later) => later.role === 'assistant'),
+      forced,
     };
   }
   return undefined;
@@ -74,7 +80,7 @@ export function withThinkingPrefill(
   const trailing = trailingPrefill(request);
   if (trailing === undefined) return request;
   assertThinkingPrefillSupported(support);
-  const content = trailing.firstStep ? trailing.content : undefined;
+  const content = trailing.firstStep || trailing.forced ? trailing.content : undefined;
   return {
     ...request,
     protocol: {

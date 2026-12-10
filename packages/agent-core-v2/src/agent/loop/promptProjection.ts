@@ -31,6 +31,8 @@ export interface PromptProjection {
 export interface ActivePrompt extends PromptProjection {
   readonly id: string;
   readonly promptId?: string;
+  /** The admitted message itself, attributes included. */
+  readonly entry: UserMessage;
 }
 
 export interface PendingTurn {
@@ -207,6 +209,7 @@ export class AgentPromptProjection {
     const prompt: ActivePromptState = {
       id: record.id,
       promptId: record.id,
+      entry,
       origin: projection.origin,
       message: projection.message,
       userMessageId: projection.userMessageId,
@@ -409,6 +412,7 @@ function projectionFromEntry(entry: UserMessage): ActivePrompt {
   return {
     id: entry.attributes?.promptId ?? newMessageId(),
     promptId: entry.attributes?.promptId,
+    entry,
     origin,
     message: {
       role: 'user',

@@ -1,3 +1,4 @@
+import { parseBooleanEnv } from '#/_base/utils/env';
 import { type EnvBindings, envBindings, stripEnvBoundFields } from '#/app/config/config';
 import { registerConfigSection } from '#/app/config/configSectionContributions';
 
@@ -8,6 +9,7 @@ export const LOOP_CONTROL_SECTION = 'loopControl';
 export const LOOP_MAX_STEPS_PER_TURN_ENV = 'KIMI_LOOP_MAX_STEPS_PER_TURN';
 export const LOOP_MAX_ATTEMPTS_PER_STEP_ENV = 'KIMI_LOOP_MAX_ATTEMPTS_PER_STEP';
 export const LOOP_MAX_RETRIES_PER_STEP_ENV = 'KIMI_LOOP_MAX_RETRIES_PER_STEP';
+export const LOOP_THINKING_PREFILL_ESCALATION_ENV = 'KIMI_LOOP_THINKING_PREFILL_ESCALATION';
 
 function parseNonNegativeInt(raw: string): number | undefined {
   const value = raw.trim();
@@ -23,6 +25,7 @@ export const loopControlEnvBindings: EnvBindings<LoopControl> = envBindings(Loop
     deprecatedEnv: LOOP_MAX_RETRIES_PER_STEP_ENV,
     parse: parseNonNegativeInt,
   },
+  thinkingPrefillEscalation: { env: LOOP_THINKING_PREFILL_ESCALATION_ENV, parse: parseBooleanEnv },
 });
 
 export const stripLoopControlEnv = stripEnvBoundFields(loopControlEnvBindings);

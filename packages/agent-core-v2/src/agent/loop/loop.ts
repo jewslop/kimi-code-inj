@@ -119,6 +119,10 @@ export interface AfterStepContext extends BeforeStepContext {
   readonly tools: readonly AfterStepTool[];
   stopTurn: boolean;
   stopReason?: string;
+  /** Ask for another step instead of ending the turn. Ignored when `stopTurn` is set. */
+  continueStep: boolean;
+  /** Why the step continued. Lands in the step's ending cause. */
+  continueReason?: string;
 }
 
 export interface LoopErrorContext {

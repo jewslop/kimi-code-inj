@@ -4762,6 +4762,7 @@ describe('FullCompaction prompt-cache prefix', () => {
       finishReason: 'completed' as const,
       tools: [],
       stopTurn: false,
+      continueStep: false,
     });
 
     const aborted = new AbortController();
