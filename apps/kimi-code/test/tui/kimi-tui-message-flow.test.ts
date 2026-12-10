@@ -9097,6 +9097,7 @@ capabilities = ["image_in", "video_in"]
     tempDirs.push(workDir);
     const model = await startFakeModel();
     model.script(say('Done.'));
+    model.script(say('Done again.'));
     await writeFile(
       join(homeDir, 'config.toml'),
       `\ndefault_model = "stub"\n\n[providers.stub]\ntype = "kimi"\nbase_url = "${model.baseUrl}"\napi_key = "test-key"\n\n[models.stub]\nprovider = "stub"\nmodel = "stub"\nmax_context_size = 262144\ncapabilities = ["thinking"]\n`,
@@ -9122,9 +9123,9 @@ capabilities = ["image_in", "video_in"]
       await driver.syncRuntimeState(session);
       driver.sessionEventHandler.startSubscription();
 
+      model.expectCacheBreak('the retry rewrites the seeded partial step');
       driver.handleUserInput('/inj Explain the cache.');
-
-      await vi.waitUntil(() => model.requests('main').length === 1);
+      await vi.waitUntil(() => model.requests('main').length >= 1, { timeout: 5000 });
 
       const body = JSON.parse(model.requests('main')[0]!.rawBody) as {
         messages: readonly { role: string; content: unknown; reasoning_content?: string }[];
@@ -9140,6 +9141,14 @@ capabilities = ["image_in", "video_in"]
         content: DEFAULT_THINKING_PREFILL_SEEDS[variant],
       });
       expect(injected.reasoning_content).toBe(DEFAULT_THINKING_PREFILL_VARIANTS[variant]);
+
+      await vi.waitUntil(() => model.requests('main').length >= 2, { timeout: 5000 });
+      const escalated = JSON.parse(model.requests('main')[1]!.rawBody) as {
+        messages: readonly { role: string; content: string; reasoning_content?: string }[];
+      };
+      const escalatedLast = escalated.messages.at(-1)!;
+      expect(escalatedLast.reasoning_content).toContain('called nothing');
+      expect(escalatedLast.content).toBe('Doing it now, no more summary. First:');
 
       await vi.waitUntil(() => driver!.state.appState.streamingPhase === 'idle');
       model.verify();
