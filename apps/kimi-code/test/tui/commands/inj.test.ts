@@ -9,6 +9,7 @@ import {
   DEFAULT_THINKING_PREFILL_CONTENT,
   DEFAULT_THINKING_PREFILL_SEEDS,
   DEFAULT_THINKING_PREFILL_VARIANTS,
+  INJ_ASK_MAX_LENGTH,
   prefillVariantIndex,
   resolveInjection,
   resolveThinkingPrefill,
@@ -17,6 +18,8 @@ import {
 import { currentTheme } from '#/tui/theme';
 
 const mocks = vi.hoisted(() => ({ saveTuiConfig: vi.fn(async () => {}) }));
+
+const plain = (text: string) => text.replace(' {ask}', '');
 
 vi.mock('#/tui/config', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#/tui/config')>()),
@@ -60,8 +63,8 @@ beforeEach(() => {
 
 describe('resolveThinkingPrefill', () => {
   it('falls back to the default prefix', () => {
-    expect(resolveThinkingPrefill({})).toBe(DEFAULT_THINKING_PREFILL);
-    expect(resolveThinkingPrefill({ mode: 'custom', customText: '   ' })).toBe(DEFAULT_THINKING_PREFILL);
+    expect(resolveThinkingPrefill({})).toBe(plain(DEFAULT_THINKING_PREFILL));
+    expect(resolveThinkingPrefill({ mode: 'custom', customText: '   ' })).toBe(plain(DEFAULT_THINKING_PREFILL));
   });
 
   it('uses trimmed custom text in custom mode', () => {
@@ -69,7 +72,50 @@ describe('resolveThinkingPrefill', () => {
   });
 
   it('ignores custom text while the default mode is active', () => {
-    expect(resolveThinkingPrefill({ mode: 'default', customText: 'Plan twice.' })).toBe(DEFAULT_THINKING_PREFILL);
+    expect(resolveThinkingPrefill({ mode: 'default', customText: 'Plan twice.' })).toBe(plain(DEFAULT_THINKING_PREFILL));
+  });
+});
+
+describe('{ask} anchor', () => {
+  it('ends the prefix on the ask', () => {
+    const { prefill, source } = resolveInjection({}, 'trace the replay builder');
+    expect(prefill.endsWith(' is trace the replay builder')).toBe(true);
+    expect(source).toMatch(/^default#\d$/);
+  });
+
+  it('cannot change which variant the hint picks', () => {
+    const hint = 'replay builder';
+    expect(resolveInjection({}, hint).variant).toBe(prefillVariantIndex(hint, DEFAULT_THINKING_PREFILL_VARIANTS.length));
+  });
+
+  it('flattens a multi-line ask onto one line', () => {
+    expect(resolveInjection({}, '  first\n\n  second   third ').prefill.endsWith(' is first second third')).toBe(true);
+  });
+
+  it('cuts a long ask at a word and marks the cut', () => {
+    const { prefill } = resolveInjection({}, `${'word '.repeat(60).trim()}`);
+    expect(prefill).toMatch(/word…$/);
+    expect(prefill.length).toBeLessThanOrEqual(DEFAULT_THINKING_PREFILL.length + INJ_ASK_MAX_LENGTH + 1);
+  });
+
+  it('drops the token and its space when there is no ask', () => {
+    const { prefill } = resolveInjection({}, '   ');
+    expect(prefill).not.toContain('{ask}');
+    expect(prefill.endsWith(' is')).toBe(true);
+  });
+
+  it('anchors custom text too', () => {
+    expect(resolveInjection({ mode: 'custom', customText: 'Working on {ask} now.' }, 'the pool').prefill).toBe(
+      'Working on the pool now.',
+    );
+  });
+
+  it('replaces every token', () => {
+    expect(resolveInjection({ mode: 'custom', customText: '{ask} / {ask}' }, 'x').prefill).toBe('x / x');
+  });
+
+  it('leaves custom text without a token alone', () => {
+    expect(resolveInjection({ mode: 'custom', customText: 'Plan twice.' }, 'x').prefill).toBe('Plan twice.');
   });
 });
 
@@ -96,7 +142,7 @@ describe('/inj', () => {
     handleInjCommand(host, '   ');
 
     expect(host.sendNormalUserInput).not.toHaveBeenCalled();
-    expect(host.showNotice).toHaveBeenCalledWith('Usage: /inj <text>', expect.stringContaining(DEFAULT_THINKING_PREFILL));
+    expect(host.showNotice).toHaveBeenCalledWith('Usage: /inj <text>', expect.stringContaining(plain(DEFAULT_THINKING_PREFILL)));
   });
 
   it('keeps the prompt out of the editor when the prefix previews', () => {
@@ -121,7 +167,7 @@ describe('/inj', () => {
     const [title, body] = (host.showNotice as unknown as { mock: { calls: [string, string][] } }).mock
       .calls[0]!;
     expect(title).toBe(`/inj --dry-run [default#${variant}]`);
-    expect(body).toContain(DEFAULT_THINKING_PREFILL_VARIANTS[variant]!);
+    expect(body).toContain(plain(DEFAULT_THINKING_PREFILL_VARIANTS[variant]!));
     expect(body).toContain(DEFAULT_THINKING_PREFILL_SEEDS[variant]!);
     expect(body).toContain('Ready to send.');
   });
@@ -252,7 +298,7 @@ describe('resolveInjection', () => {
       const hint = `ask ${index}`;
       const injection = resolveInjection({}, hint);
       const variant = prefillVariantIndex(hint, DEFAULT_THINKING_PREFILL_VARIANTS.length);
-      expect(injection.prefill).toBe(DEFAULT_THINKING_PREFILL_VARIANTS[variant]);
+      expect(injection.prefill).toBe(DEFAULT_THINKING_PREFILL_VARIANTS[variant]!.replace('{ask}', hint));
       expect(injection.content).toBe(DEFAULT_THINKING_PREFILL_SEEDS[variant]);
       expect(injection.source).toBe(`default#${variant}`);
       expect(injection.variant).toBe(variant);
@@ -279,7 +325,7 @@ describe('resolveInjection', () => {
 
   it('answers with the canonical variant and no hint', () => {
     expect(resolveInjection({}).source).toBe('default#0');
-    expect(resolveInjection({}).prefill).toBe(DEFAULT_THINKING_PREFILL);
+    expect(resolveInjection({}).prefill).toBe(plain(DEFAULT_THINKING_PREFILL));
   });
 
   it('keeps one seed per variant', () => {
@@ -401,6 +447,15 @@ describe('/inj-setup', () => {
       expect(body).toContain(`default#${index}:`);
       expect(body).toContain(seed);
     }
+  });
+
+  it('explains the ask token in show', async () => {
+    const host = makeHost();
+
+    await handleInjSetupCommand(host, 'show');
+
+    const body = (host.showNotice as unknown as { mock: { calls: [string, string][] } }).mock.calls[0]![1];
+    expect(body).toContain('is replaced by the prompt');
   });
 
   it('reports unknown subcommands', async () => {

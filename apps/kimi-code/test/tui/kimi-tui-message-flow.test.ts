@@ -9140,7 +9140,9 @@ capabilities = ["image_in", "video_in"]
         role: 'assistant',
         content: DEFAULT_THINKING_PREFILL_SEEDS[variant],
       });
-      expect(injected.reasoning_content).toBe(DEFAULT_THINKING_PREFILL_VARIANTS[variant]);
+      expect(injected.reasoning_content).toBe(
+        DEFAULT_THINKING_PREFILL_VARIANTS[variant]!.replace('{ask}', 'Explain the cache.'),
+      );
 
       await vi.waitUntil(() => model.requests('main').length >= 2, { timeout: 5000 });
       const escalated = JSON.parse(model.requests('main')[1]!.rawBody) as {
