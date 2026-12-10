@@ -35,12 +35,12 @@ The default is four variations of one idea, and each already assumes the repo kn
 
 | Variant | Ending |
 | --- | --- |
-| `default#0` | "...Building bottom-up, and the first thing to pin down is" |
-| `default#1` | "...Starting from the entry point, and the piece to look at first is" |
-| `default#2` | "...Mechanical work, inside out, and the first thing to trace is" |
-| `default#3` | "...Taking the smallest seam first, which is" |
+| `default#0` | "...Building bottom-up, and the first thing to pin down is {ask}" |
+| `default#1` | "...Starting from the entry point, and the piece to look at first is {ask}" |
+| `default#2` | "...Mechanical work, inside out, and the first thing to trace is {ask}" |
+| `default#3` | "...Taking the smallest seam first, which is {ask}" |
 
-All four state that the scope question is closed, name the mechanism (file, call, value), and end mid-sentence where only doing the work can follow. The variant is chosen by an FNV-1a hash of your prompt text, so one prompt always resolves to the same variant and different prompts spread across the pool. Custom text is never rotated: it is sent verbatim.
+All four state that the scope question is closed, name the mechanism (file, call, value), and then name the ask itself. Each variant ends with the token `{ask}`, which is replaced at resolve time by your prompt — flattened onto one line and cut at a word after 160 characters, so a pasted ticket does not become the whole prefix. With no prompt the token is dropped and the sentence trails off instead. Custom text may use `{ask}` the same way; text without it is sent verbatim. The variant is chosen by an FNV-1a hash of your prompt text before the token is filled in, so one prompt always resolves to the same variant and different prompts spread across the pool.
 
 `/inj-setup show` lists the pool and `/inj --dry-run` shows which variant your prompt resolves to before anything is sent.
 

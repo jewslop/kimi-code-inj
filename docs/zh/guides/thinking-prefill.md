@@ -35,12 +35,12 @@
 
 | 变体 | 结尾 |
 | --- | --- |
-| `default#0` | "...Building bottom-up, and the first thing to pin down is" |
-| `default#1` | "...Starting from the entry point, and the piece to look at first is" |
-| `default#2` | "...Mechanical work, inside out, and the first thing to trace is" |
-| `default#3` | "...Taking the smallest seam first, which is" |
+| `default#0` | "...Building bottom-up, and the first thing to pin down is {ask}" |
+| `default#1` | "...Starting from the entry point, and the piece to look at first is {ask}" |
+| `default#2` | "...Mechanical work, inside out, and the first thing to trace is {ask}" |
+| `default#3` | "...Taking the smallest seam first, which is {ask}" |
 
-四个变体都声明范围问题已经结束、点名机制（文件、调用、取值），并停在半句上，只有动手才能接下去。变体由提示词文本的 FNV-1a 哈希选出，因此同一条提示词总是得到同一个变体，不同提示词会分布在池中。自定义文本不参与轮换，始终原样发送。
+四个变体都声明范围问题已经结束、点名机制（文件、调用、取值），然后点名这次的任务本身。每个变体都以占位符 `{ask}` 结尾，解析时会被你的提示词替换：折叠成一行，超过 160 字符后在词边界截断，因此粘贴一整张工单也不会把前缀撑爆。没有提示词时占位符被去掉，句子就停在半句上。自定义文本同样可以使用 `{ask}`；不含占位符的文本原样发送。变体在填充占位符之前按提示词文本的 FNV-1a 哈希选出，因此同一条提示词总是得到同一个变体，不同提示词会分布在池中。
 
 `/inj-setup show` 会列出整个池，`/inj --dry-run` 会在发送前显示你的提示词会命中哪个变体。
 

@@ -5,6 +5,8 @@ import {
   DEFAULT_THINKING_PREFILL,
   DEFAULT_THINKING_PREFILL_SEEDS,
   DEFAULT_THINKING_PREFILL_VARIANTS,
+  INJ_ASK_MAX_LENGTH,
+  INJ_ASK_TOKEN,
   injPreflightError,
   resolveInjection,
   resolveThinkingPrefill,
@@ -152,7 +154,7 @@ function showInjSetting(host: SlashCommandHost, current: InjConfig): void {
   ).join('\n\n');
   host.showNotice(
     `/inj mode: ${current.mode ?? 'default'}`,
-    `Active prefix:\n${active}\n\nContent seed: ${current.seed === false ? 'off' : 'on'}\n\nDefault pool (rotated by the prompt):\n${pool}\n\nSaved custom text:\n${saved.length > 0 ? current.customText : '(none)'}`,
+    `Active prefix:\n${active}\n\nContent seed: ${current.seed === false ? 'off' : 'on'}\n\nThe token ${INJ_ASK_TOKEN} in a prefix is replaced by the prompt, flattened onto one line and cut at ${INJ_ASK_MAX_LENGTH} characters; with no prompt it is dropped.\n\nDefault pool (rotated by the prompt):\n${pool}\n\nSaved custom text:\n${saved.length > 0 ? current.customText : '(none)'}`,
   );
 }
 
