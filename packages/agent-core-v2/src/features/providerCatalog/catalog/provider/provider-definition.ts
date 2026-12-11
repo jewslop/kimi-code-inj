@@ -39,6 +39,7 @@ export interface ProviderDefinition<N extends Protocol = Protocol> {
   readonly endpoints?: readonly LlmEndpointDeclaration[];
   readonly hostHeaders?: 'full' | 'user-agent';
   readonly requestMetadata?: boolean;
+  readonly thinkingPrefill?: boolean;
   readonly modelSource?: ModelSource;
 }
 
@@ -172,6 +173,7 @@ registerProviderDefinition({
   requester: kimiRequesters.openai,
   thinkingDriven: true,
   strictThinkingValidation: true,
+  thinkingPrefill: true,
   endpoint: kimiEndpoint,
   hostHeaders: 'full',
   requestMetadata: true,
