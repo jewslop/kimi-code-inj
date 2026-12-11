@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -16,6 +15,7 @@ import { PluginAvailabilityStore } from '#/app/plugin/availability';
 import { PluginManager } from '#/app/plugin/manager';
 
 import { stubSkill } from '../../features/skill/catalog/stubs';
+import { writePluginZip } from '../../support/pluginZip';
 
 async function isolatedTmpdir(): Promise<string> {
   const dir = await mkdtemp(path.join(tmpdir(), 'kimi-isolated-tmp-'));
@@ -108,7 +108,7 @@ async function zipDir(sourceRoot: string): Promise<Buffer> {
     tmpdir(),
     `plugin-${Date.now()}-${Math.random().toString(36).slice(2)}.zip`,
   );
-  execFileSync('zip', ['-qr', zipPath, '.'], { cwd: sourceRoot });
+  await writePluginZip(sourceRoot, zipPath);
   const buffer = await readFile(zipPath);
   await rm(zipPath, { force: true });
   return buffer;

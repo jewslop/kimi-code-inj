@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -9,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PluginManager } from '#/app/plugin/manager';
 import { discoverFileSkills } from '#/features/skill/catalog/fileSkillDiscovery';
+import { writePluginZip } from '../../support/pluginZip';
 
 describe('PluginManager', () => {
   let home: string;
@@ -81,7 +81,7 @@ describe('PluginManager', () => {
     }
     await customize?.(sourceRoot);
     const zipPath = join(dir, 'plugin.zip');
-    execFileSync('zip', ['-qr', zipPath, '.'], { cwd: sourceRoot });
+    await writePluginZip(sourceRoot, zipPath);
     return { dir, buffer: await readFile(zipPath) };
   }
 
@@ -551,7 +551,7 @@ describe('PluginManager', () => {
     });
     try {
       await writeFile(join(sourceRoot, 'kimi.plugin.json'), JSON.stringify({ name: 'zip-plugin' }), 'utf8');
-      execFileSync('zip', ['-qr', zipPath, '.'], { cwd: sourceRoot });
+      await writePluginZip(sourceRoot, zipPath);
       await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
       const address = server.address();
       if (address === null || typeof address === 'string') throw new Error('bad server address');
@@ -682,7 +682,7 @@ describe('PluginManager', () => {
     const zipPath = join(tmpdir(), `plugin-github-${Date.now()}.zip`);
     try {
       await writeFile(join(sourceRoot, 'kimi.plugin.json'), JSON.stringify({ name: 'github-plugin' }), 'utf8');
-      execFileSync('zip', ['-qr', zipPath, '.'], { cwd: sourceRoot });
+      await writePluginZip(sourceRoot, zipPath);
       const zip = await readFile(zipPath);
       const fetchMock = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
         const url =

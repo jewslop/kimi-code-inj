@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -42,6 +41,7 @@ import { stubLog } from '../../_base/log/stubs';
 import { stubBootstrap } from '../bootstrap/stubs';
 import { stubManagedPolicyService } from '../managedPolicy/stubs';
 import { stubProviderService } from '../provider/stubs';
+import { writePluginZip } from '../../support/pluginZip';
 import { IProviderCatalogService } from '#/features/providerCatalog/catalog/providerCatalogService';
 
 vi.mock('#/app/plugin/store', async (importOriginal) => {
@@ -333,7 +333,7 @@ describe('PluginService (plugin boundary)', () => {
       'utf8',
     );
     const zipPath = path.join(fixtureDir, 'plugin.zip');
-    execFileSync('zip', ['-qr', zipPath, '.'], { cwd: sourceRoot });
+    await writePluginZip(sourceRoot, zipPath);
     const buffer = await readFile(zipPath);
     const artifactFetch = vi.fn(async () => new Response(buffer)) as unknown as typeof fetch;
     const catalogFetch = vi.fn();
