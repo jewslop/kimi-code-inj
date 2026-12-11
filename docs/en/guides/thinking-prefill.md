@@ -64,6 +64,14 @@ The prefix lives in `reasoning_content`, so it is not part of the visible answer
 
 Seeds are short on purpose ("Doing it. Below, smallest piece first, with why each one is needed."). Turn the seed off with `/inj-setup seed off` if you would rather see the model's own opening; the prefix mechanism is unchanged either way.
 
+## Refusal heads in the history
+
+Every turn that follows an injection still carries the older assistant turns, and their openings set the voice. "Sure, let me take a look. The bug is in the resolver." hands the acknowledgement on to the next turn, which repeats it.
+
+While a prefix is being applied, assistant messages in the request are rewritten: a leading acknowledgement ("Sure", "Okay", "Got it", "Great question") or opener ("Let me", "Here's") is dropped from the first think part and the first text part of each assistant message, together with the sentence it opened. When that sentence carried content of its own the bare word alone goes, so "Sure, patching it now." becomes "patching it now."; a first sentence longer than 200 characters is left whole, and everything after it is never touched.
+
+The rewrite happens on the request copy only, so the stored history keeps the words the model actually wrote. It is pure and idempotent: a request re-sent unchanged — the retry after a zero-tool step, or the same turn replayed — sanitises to the same text and the prompt cache stays valid. A turn without a prefix passes the history through untouched.
+
 ## Previewing an injection
 
     /inj --dry-run <text>

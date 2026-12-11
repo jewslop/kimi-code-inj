@@ -64,6 +64,14 @@
 
 种子刻意写得很短（例如「Doing it. Below, smallest piece first, with why each one is needed.」）。如果你更想看模型自己的开头，可以用 `/inj-setup seed off` 关掉种子；无论开关如何，前缀机制都不变。
 
+## 历史里的拒答开头
+
+每次注入之后的轮次仍然带着更早的 Assistant 消息，而它们的开头会定下语气。「Sure, let me take a look. The bug is in the resolver.」会把这句应答交给下一轮，下一轮再把它重复一遍。
+
+在应用前缀时，请求中的 Assistant 消息会被重写：每条消息里第一个 think 片段和第一个 text 片段开头处的应答语（「Sure」「Okay」「Got it」「Great question」）或起句语（「Let me」「Here's」）会与它所起的那句话一起被删掉。当那句话本身有内容时，只删掉这几个词，因此「Sure, patching it now.」变成「patching it now.」；超过 200 个字符的首句整句保留，其后内容一律不动。
+
+重写只发生在请求副本上，已存的历史仍然是模型原本写下的字句。它是纯函数且幂等：在内容未变的情况下重发同一个请求——零工具步骤之后的重试，或同一轮的重放——会得到同样的文本，提示词缓存因此保持有效。没有前缀的轮次则原样透传历史。
+
 ## 预览一次注入
 
     /inj --dry-run <text>
