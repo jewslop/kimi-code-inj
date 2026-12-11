@@ -171,6 +171,13 @@ describe('WorkspaceMcpConfigService', () => {
     return service;
   }
 
+  async function fireWatch(change: WatchChange): Promise<void> {
+    await vi.waitFor(() => {
+      expect(watchFires.get(cwd)).toBeDefined();
+    });
+    watchFires.get(cwd)!.fire(change);
+  }
+
   async function writeProjectConfig(servers: Record<string, unknown>): Promise<string> {
     const dir = join(cwd, '.kimi-code');
     await mkdir(dir, { recursive: true });
@@ -313,7 +320,7 @@ describe('WorkspaceMcpConfigService', () => {
     expect(service.servers()).toEqual({ alpha: stdioConfig('alpha') });
 
     await writeProjectConfig({ beta: stdioConfig('beta') });
-    watchFires.get(cwd)?.fire({ path: file, action: 'modified', kind: 'file' });
+    await fireWatch({ path: file, action: 'modified', kind: 'file' });
 
     await vi.waitFor(
       () => {
@@ -571,7 +578,7 @@ describe('WorkspaceMcpConfigService', () => {
       const serviceB = createService(undefined, undefined, undefined, oauth);
       await serviceB.ready;
       await writeProjectConfig({});
-      watchFires.get(cwd)?.fire({
+      await fireWatch({
         path: join(cwd, '.kimi-code', 'mcp.json'),
         action: 'modified',
         kind: 'file',
@@ -614,7 +621,7 @@ describe('WorkspaceMcpConfigService', () => {
       const serviceB = createService(undefined, undefined, undefined, oauth);
       await serviceB.ready;
       await writeProjectConfig({});
-      watchFires.get(cwd)?.fire({
+      await fireWatch({
         path: join(cwd, '.kimi-code', 'mcp.json'),
         action: 'modified',
         kind: 'file',
