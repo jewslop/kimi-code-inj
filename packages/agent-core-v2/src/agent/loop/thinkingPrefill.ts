@@ -1,5 +1,6 @@
 import type { LlmRequest } from '@moonshot-ai/core/llm/request';
 import { type FlagDefinitionInput, registerFlagDefinition } from '#/app/flag/flagRegistry';
+import { withRefusalHeads } from '#/agent/loop/refusalHeads';
 import {
   assertThinkingPrefillSupported,
   type ThinkingPrefillSupport,
@@ -81,7 +82,7 @@ export function withThinkingPrefill(
   if (trailing === undefined) return request;
   assertThinkingPrefillSupported(support);
   const content = trailing.firstStep || trailing.forced ? trailing.content : undefined;
-  return {
+  return withRefusalHeads({
     ...request,
     protocol: {
       ...request.protocol,
@@ -91,5 +92,5 @@ export function withThinkingPrefill(
         ...(content === undefined || content === '' ? {} : { thinkingPrefillContent: content }),
       },
     },
-  };
+  });
 }

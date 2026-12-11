@@ -260,6 +260,39 @@ describe('withThinkingPrefill', () => {
     expect(patched.profile?.tools).toBe(tools);
   });
 
+  it('strips refusal heads from the history it sends', () => {
+    const base = withPrefill('step one.');
+    const chatty = {
+      role: 'assistant' as const,
+      content: [{ type: 'text' as const, text: 'Sure, let me look. The bug is in the resolver.' }],
+      toolCalls: [],
+    };
+    const patched = withThinkingPrefill(
+      { ...base, content: { messages: [chatty, ...base.content.messages] } },
+      KIMI,
+    );
+    expect(patched.content.messages[0]!.content[0]).toEqual({
+      type: 'text',
+      text: 'The bug is in the resolver.',
+    });
+  });
+
+  it('leaves the history alone when no prefix is applied', () => {
+    const chatty = {
+      role: 'assistant' as const,
+      content: [{ type: 'text' as const, text: 'Sure, let me look.' }],
+      toolCalls: [],
+    };
+    const base = { ...request(), content: { messages: [chatty, createUserMessage('think first')] } };
+    const patched = withThinkingPrefill(base, KIMI);
+    expect(patched.content.messages[0]!.content[0]).toEqual({ type: 'text', text: 'Sure, let me look.' });
+  });
+
+  it('does not sanitise the prefix itself', () => {
+    const patched = withThinkingPrefill(withPrefill('Sure, step one.'), KIMI);
+    expect(patched.protocol.options).toMatchObject({ thinkingPrefill: 'Sure, step one.' });
+  });
+
   it('throws when the model cannot take it', () => {
     const base = withPrefill('step one.');
     expect(() => withThinkingPrefill(base, { ...KIMI, thinking: 'off' })).toThrow(/\/thinking/);
