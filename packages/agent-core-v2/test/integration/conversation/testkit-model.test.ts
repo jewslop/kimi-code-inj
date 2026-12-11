@@ -53,7 +53,11 @@ test('keeps the prefix, its seed and its source on the recorded prompt', async (
   vi.stubEnv('KIMI_CODE_EXPERIMENTAL_THINKING_PREFILL', '1');
   agent.configure({ modelCapabilities: { thinking: true, tool_use: true } });
   agent.get(IAgentLoopService).update({ thinkingLevel: 'high' });
+  // The prefill seed is a stand-in that the answer replaces, and a first step without a tool
+  // escalates into a second, sharper step.
+  model.expectCacheBreak('the seed partial is replaced by the answer');
   model.script(say('Done.'));
+  model.script(say('Done, and the file is open.'));
 
   await agent.rpc.prompt({
     input: [{ type: 'text', text: 'Wire it.' }],
