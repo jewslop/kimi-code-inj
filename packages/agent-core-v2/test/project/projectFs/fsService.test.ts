@@ -1732,7 +1732,7 @@ describe('WorkspaceFsService.suggest', () => {
     }
   });
 
-  it('bootstraps a self-signed fd for a local OpenHarmony environment', async () => {
+  it('self-signs an unsigned local fd before it is used', async () => {
     const fixtureDir = mkdtempSync(join(tmpdir(), 'kimi-fs-local-ohos-fd-'));
     const shareDir = join(fixtureDir, 'home');
     const installedFd = join(shareDir, 'bin', 'fd');
@@ -1784,15 +1784,14 @@ describe('WorkspaceFsService.suggest', () => {
       const result = await fs.suggest(request);
 
       expect(result.items.map((item) => item.path)).toEqual(['src/local-ohos.ts']);
-      expect(fdSearches).toBe(0);
-      await vi.waitFor(() => {
-        expect(Reflect.get(fs, 'fdResolution')).not.toBeUndefined();
-      });
-      const bootstrapped = await fs.suggest(request);
-      expect(bootstrapped.items.map((item) => item.path)).toEqual(['src/local-ohos.ts']);
       expect(fdSearches).toBeGreaterThan(0);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(hasOhosElfCodeSign(readFileSync(installedFd))).toBe(true);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(Reflect.get(fs, 'fdResolution')).toMatchObject({ path: installedFd });
+
+      const again = await fs.suggest(request);
+
+      expect(again.items.map((item) => item.path)).toEqual(['src/local-ohos.ts']);
     } finally {
       Object.defineProperty(process, 'platform', { value: savedPlatform });
       Object.defineProperty(process, 'arch', { value: savedArch });
