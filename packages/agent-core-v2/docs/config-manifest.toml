@@ -235,6 +235,7 @@ extra_skill_dirs = []
 #   env:
 #     max_steps_per_turn <- KIMI_LOOP_MAX_STEPS_PER_TURN (custom parse)
 #     max_attempts_per_step <- KIMI_LOOP_MAX_ATTEMPTS_PER_STEP (custom parse; deprecated fallback KIMI_LOOP_MAX_RETRIES_PER_STEP)
+#     thinking_prefill_escalation <- KIMI_LOOP_THINKING_PREFILL_ESCALATION (custom parse)
 # ##########################################################################
 
 [loop_control]
@@ -244,6 +245,7 @@ extra_skill_dirs = []
 # reserved_context_size: integer
 # compaction_trigger_ratio: number
 # compaction_max_attempts: integer
+# thinking_prefill_escalation: boolean
 
 # ##########################################################################
 # mcp
