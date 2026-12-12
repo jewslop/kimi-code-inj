@@ -1,5 +1,13 @@
 # @moonshot-ai/acp-server
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @moonshot-ai/agent-core-v2@0.9.0
+  - @moonshot-ai/klient@0.3.1
+
 ## 0.0.6
 
 ### Patch Changes

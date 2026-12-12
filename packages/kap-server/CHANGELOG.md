@@ -1,5 +1,14 @@
 # @moonshot-ai/kap-server
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @moonshot-ai/agent-core-v2@0.9.0
+  - @moonshot-ai/kimi-code-product@0.1.2
+  - @moonshot-ai/remote-control@0.0.6
+
 ## 0.6.0
 
 ### Minor Changes

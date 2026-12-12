@@ -1,5 +1,12 @@
 # @moonshot-ai/remote-control
 
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @moonshot-ai/agent-core-v2@0.9.0
+
 ## 0.0.5
 
 ### Patch Changes

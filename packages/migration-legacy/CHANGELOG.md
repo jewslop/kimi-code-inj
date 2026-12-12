@@ -1,5 +1,12 @@
 # @moonshot-ai/migration-legacy
 
+## 0.1.22
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @moonshot-ai/agent-core-v2@0.9.0
+
 ## 0.1.21
 
 ### Patch Changes

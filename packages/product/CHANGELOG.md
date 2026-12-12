@@ -1,5 +1,12 @@
 # @moonshot-ai/kimi-code-product
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @moonshot-ai/agent-core-v2@0.9.0
+
 ## 0.1.1
 
 ### Patch Changes

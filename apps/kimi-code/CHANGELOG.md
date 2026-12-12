@@ -1,5 +1,15 @@
 # @moonshot-ai/kimi-code
 
+## 2.11.0
+
+### Minor Changes
+
+- The default thinking prefix is now a pool of four sentences that each end in the ask itself (`{ask}`, flattened onto one line and cut at a word after 160 characters) instead of one fixed verdict, and the variant is picked by an FNV-1a hash of the prompt so one prompt always resolves to the same one. A short visible content seed is sent with it so the answer does not open by restating the work. `/inj-setup show` lists the pool, `/inj --dry-run` shows the resolution before anything is sent, `/inj-setup seed on|off` toggles the seed, and the source tag (`custom` or `default#<n>`) rides the prompt attributes onto `turn.prompt`.
+
+- A prefilled step that calls no tool no longer ends the turn. The engine re-asks once with the same prefix plus a sharper suffix, which turns the prose answer the prefix is meant to prevent into work in most runs. Tuned by `loop_control.thinking_prefill_escalation`.
+
+- While a prefix is applied, assistant messages in the request lose their leading acknowledgement or opener and the sentence it opened ("Sure, patching it now." becomes "patching it now."), so the voice does not compound over a session. Only the request copy is rewritten, the rewrite is pure and idempotent so the prompt cache and retries stay valid, and a sentence longer than 200 characters is kept whole.
+
 ## 2.10.0
 
 ### Minor Changes
